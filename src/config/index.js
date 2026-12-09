@@ -12,5 +12,11 @@ const config = {
       ? process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID_DEVELOPMENT
       : process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID,
   tax_rate: parseFloat(process.env.NEXT_PUBLIC_TAX_RATE),
+  // New Order page: live order summary + position preview. ON by default.
+  // Set NEXT_PUBLIC_SHOW_ORDER_PREVIEW=false to hide it (fixed at build time).
+  show_order_preview:
+    String(process.env.NEXT_PUBLIC_SHOW_ORDER_PREVIEW ?? 'true')
+      .trim()
+      .toLowerCase() !== 'false',
 };
 export default config;

@@ -1,10 +1,176 @@
 import React, { useContext } from 'react';
-import ImageBox from '../ImageBox/ImageBox';
-import SlideFoot from '../SlideFoot/SlideFoot';
-import RadioButton from '@/components/shared/RadioButton/RadioButton';
+import {
+  BsBoundingBox,
+  BsBrush,
+  BsDroplet,
+  BsEmojiSmile,
+  BsEye,
+  BsLayers,
+  BsMagic,
+  BsPalette,
+  BsPerson,
+  BsScissors,
+  BsStars,
+  BsSun,
+} from 'react-icons/bs';
 import { StateContext } from '@/context/StateProvider';
-import CheckButton from '@/components/shared/CheckButton/CheckButton';
-import SwitchToggle from '@/components/ui/SwitchToggle';
+import OptionCard from '@/components/newOrder/ui/OptionCard';
+import TipBox from '@/components/newOrder/ui/TipBox';
+import { useOrderPricing } from '@/components/newOrder/useOrderPricing';
+
+// costKey = key in the price list of StateProvider (no key = no extra price)
+const productFinalOptions = [
+  {
+    value: 'basicClipping',
+    title: 'Basic clipping path',
+    Icon: BsScissors,
+    costKey: 'clipping',
+    description: 'Clean cut-out around a single product.',
+  },
+  {
+    value: 'multipleClipping',
+    title: 'Multiple clipping path',
+    Icon: BsLayers,
+    costKey: 'clipping',
+    description:
+      'Separate paths for each part, so colors can be edited one by one.',
+  },
+  {
+    value: 'masking',
+    title: 'Keep mask',
+    Icon: BsLayers,
+    costKey: 'masking',
+    description: 'Soft edges kept for fur or see-through items.',
+  },
+  {
+    value: 'naturalShadow',
+    title: 'Natural shadow',
+    Icon: BsSun,
+    costKey: 'shadow',
+    description:
+      "A soft shadow under the product so it doesn't look like it floats.",
+  },
+  {
+    value: 'reflectionShadow',
+    title: 'Reflection shadow',
+    Icon: BsDroplet,
+    costKey: 'reflection',
+    description: 'A mirror reflection under the product, like a glossy table.',
+  },
+  {
+    value: 'ghostMannequin',
+    title: 'Ghost mannequin',
+    Icon: BsBoundingBox,
+    costKey: 'ghostMannequin',
+    description: 'Removes the mannequin so clothes look worn but empty.',
+  },
+  {
+    value: 'productRetouching',
+    title: 'Product retouching',
+    Icon: BsMagic,
+    costKey: 'productRetouching',
+    description: 'Removes dust, scratches and reflections.',
+  },
+  {
+    value: 'colorCorrection',
+    title: 'Color correction',
+    Icon: BsPalette,
+    costKey: 'colorCorrection',
+    description: 'True-to-life colors, so fewer returns for color mismatch.',
+  },
+  {
+    value: 'colorVariant',
+    title: 'Color variant',
+    Icon: BsPalette,
+    costKey: 'colorVariant',
+    description: 'Make the same photo in your other colors.',
+  },
+];
+
+const modelFinalOptions = [
+  {
+    value: 'beautyMakeup',
+    title: 'Beauty Makeup Retouching',
+    Icon: BsStars,
+    costKey: 'beautyMakeup',
+    description: 'Even skin tone and polished makeup.',
+  },
+  {
+    value: 'bodyShaping',
+    title: 'Body shaping',
+    Icon: BsPerson,
+    costKey: 'bodyShaping',
+    description: 'Subtle, natural-looking shaping.',
+  },
+  {
+    value: 'clipping',
+    title: 'Clipping path',
+    Icon: BsScissors,
+    costKey: 'clipping',
+    description: 'Clean cut-out around the model.',
+  },
+  {
+    value: 'clothFixing',
+    title: 'Cloth fixing',
+    Icon: BsBoundingBox,
+    costKey: 'clothFixing',
+    description: 'Removes creases, lint and pins.',
+  },
+  {
+    value: 'colorCorrection',
+    title: 'Color correction',
+    Icon: BsPalette,
+    description: 'True-to-life colors.',
+  },
+  {
+    value: 'hairFixing',
+    title: 'Hair fixing',
+    Icon: BsBrush,
+    costKey: 'hairFixing',
+    description: 'Tames flyaway hair and fills gaps.',
+  },
+  {
+    value: 'masking',
+    title: 'Masking',
+    Icon: BsLayers,
+    costKey: 'masking',
+    description: 'Keeps fine hair detail when the background changes.',
+  },
+  {
+    value: 'noiseRemove',
+    title: 'Noise remove',
+    Icon: BsMagic,
+    description: 'Reduces grain from low-light photos.',
+  },
+  {
+    value: 'pimplesRemove',
+    title: 'Pimples, blemishes remove',
+    Icon: BsMagic,
+    costKey: 'pimplesRemove',
+    description: 'Removes spots while keeping natural skin texture.',
+  },
+  {
+    value: 'redEyeFixing',
+    title: 'Eye Retouching',
+    Icon: BsEye,
+    costKey: 'redEyeFixing',
+    description: 'Removes red-eye and brightens eyes.',
+  },
+  {
+    value: 'teethRetouching',
+    title: 'Teeth retouching',
+    Icon: BsEmojiSmile,
+    costKey: 'teethRetouching',
+    description: 'Natural whitening.',
+  },
+  {
+    value: 'wrinklesRemove',
+    title: 'Wrinkles remove',
+    Icon: BsMagic,
+    costKey: 'wrinklesRemove',
+    description: 'Softens wrinkles on skin and clothes.',
+  },
+];
 
 const FinalSlide = () => {
   const {
@@ -15,83 +181,35 @@ const FinalSlide = () => {
     setModelFinalSpecs,
     photoType,
   } = useContext(StateContext);
+  const { priceOf } = useOrderPricing();
 
-  const productFinalOptions = [
-    { id: 1, value: 'naturalShadow', title: 'Natural shadow' },
-    { id: 2, value: 'reflectionShadow', title: 'Reflection shadow' },
-    { id: 3, value: 'masking', title: 'Keep mask' },
-    { id: 4, value: 'basicClipping', title: 'Basic clipping path' },
-    { id: 5, value: 'multipleClipping', title: 'Multiple clipping path' },
-    { id: 6, value: 'ghostMannequin', title: 'Ghost mannequin' },
-    { id: 7, value: 'productRetouching', title: 'Product retouching' },
-    { id: 8, value: 'colorCorrection', title: 'Color correction' },
-    { id: 9, value: 'colorVariant', title: 'Color Variant' },
-    // todo confusion of color variant
-  ];
-
-  const modelFinalOptions = [
-    { id: 1, value: 'beautyMakeup', title: 'Beauty Makeup Retouching ' },
-    { id: 2, value: 'bodyShaping', title: 'Body shaping' },
-    { id: 3, value: 'clipping', title: 'Clipping path' },
-    { id: 4, value: 'clothFixing', title: 'Cloth fixing' },
-    { id: 5, value: 'colorCorrection', title: 'Color correction' },
-    { id: 6, value: 'hairFixing', title: 'Hair fixing' },
-    { id: 7, value: 'masking', title: 'Masking' },
-    { id: 8, value: 'noiseRemove', title: 'Noise remove' },
-    { id: 9, value: 'pimplesRemove', title: 'Pimples, blemishes remove ' },
-    {
-      id: 10,
-      value: 'redEyeFixing',
-      title: 'Eye Retoching',
-    },
-    { id: 11, value: 'teethRetouching', title: 'Teeth retouching' },
-    { id: 12, value: 'wrinklesRemove', title: 'Wrinkles remove' },
-  ];
-
-  const handleClipping = () => {};
+  // Real estate and car orders use the product services.
+  const isProduct = photoType !== 'model';
+  const options = isProduct ? productFinalOptions : modelFinalOptions;
+  const specs = isProduct ? productFinalSpecs : modelFinalSpecs;
+  const setSpecs = isProduct ? setProductFinalSpecs : setModelFinalSpecs;
 
   return (
     <div>
-      <ImageBox />
-      <h2 className='mb-5  text-lg font-bold'>Give a final touch </h2>
-
-      <div className='flex flex-wrap items-center gap-x-10'>
-        {photoType === 'product' ? (
-          <div className='grid grid-cols-2  gap-x-2 md:grid-cols-3'>
-            {productFinalOptions.map((item, i) => (
-              <SwitchToggle
-                key={i}
-                label={item.title}
-                isChecked={productFinalSpecs[item.value]}
-                toggler={() =>
-                  handleSingleValueChange(
-                    setProductFinalSpecs,
-                    item.value,
-                    !productFinalSpecs[item.value]
-                  )
-                }
-              />
-            ))}
-          </div>
-        ) : (
-          <div className='grid grid-cols-2 justify-between gap-x-2 md:grid-cols-3 md:justify-between  lg:justify-between lg:gap-x-0'>
-            {modelFinalOptions.map((item, i) => (
-              <SwitchToggle
-                key={i}
-                label={item.title}
-                isChecked={modelFinalSpecs[item.value]}
-                toggler={() =>
-                  handleSingleValueChange(
-                    setModelFinalSpecs,
-                    item.value,
-                    !modelFinalSpecs[item.value]
-                  )
-                }
-              />
-            ))}
-          </div>
-        )}
+      <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3'>
+        {options.map((item) => (
+          <OptionCard
+            key={item.value}
+            selected={Boolean(specs[item.value])}
+            onClick={() =>
+              handleSingleValueChange(setSpecs, item.value, !specs[item.value])
+            }
+            Icon={item.Icon}
+            title={item.title}
+            description={item.description}
+            price={priceOf(item.costKey)}
+          />
+        ))}
       </div>
+      <TipBox>
+        <b>Next:</b> you&apos;ll upload your photos, then review and confirm
+        your order.
+      </TipBox>
     </div>
   );
 };

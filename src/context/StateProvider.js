@@ -258,13 +258,53 @@ const StateProvider = ({ children }) => {
   // ************************model total costs **************************************
   const modelTotalCost = costCalculator(modelCostObj, modelCostOptions);
 
+  // ***************************cost breakdown (order summary)***************************
+  const COST_LABELS = {
+    fileName: 'File naming',
+    fileFormat: 'PSD file',
+    resizing: 'Resizing & alignment',
+    background: 'Background change',
+    masking: 'Masking',
+    clipping: 'Clipping path',
+    shadow: 'Natural shadow',
+    reflection: 'Reflection shadow',
+    ghostMannequin: 'Ghost mannequin',
+    colorCorrection: 'Color correction',
+    colorVariant: 'Color variant',
+    productRetouching: 'Product retouching',
+    pimplesRemove: 'Pimples & blemishes',
+    wrinklesRemove: 'Wrinkles remove',
+    teethRetouching: 'Teeth retouching',
+    hairFixing: 'Hair fixing',
+    beautyMakeup: 'Beauty makeup retouching',
+    redEyeFixing: 'Eye retouching',
+    clothFixing: 'Cloth & shoe fixing',
+    bodyShaping: 'Body shaping',
+  };
+  const buildCostLines = (costObj, costOptions) =>
+    Object.keys(costObj)
+      .filter((key) => costObj[key])
+      .map((key) => ({
+        key,
+        label: COST_LABELS[key] || key,
+        price: costOptions[key],
+      }));
+  const costLines =
+    photoType === 'model'
+      ? buildCostLines(modelCostObj, modelCostOptions)
+      : photoType
+        ? buildCostLines(productCostObj, productCostOptions)
+        : [];
+  const costOptions =
+    photoType === 'model' ? modelCostOptions : productCostOptions;
+
   useEffect(() => {
     setPerPhotoCost(
       userData?.subscription?.plan_type !== 'pay-as-go'
         ? 0
-        : photoType === 'product'
-          ? productTotalCost
-          : modelTotalCost
+        : photoType === 'model'
+          ? modelTotalCost
+          : productTotalCost
     );
   }, [photoType, modelTotalCost, productTotalCost, selectedPackage]);
 
@@ -371,6 +411,8 @@ const StateProvider = ({ children }) => {
     selectedPackage,
     setSelectedPackage,
     uploadedImageCount,
+    costLines,
+    costOptions,
     setUploadedImageCount,
     images,
     setImages,

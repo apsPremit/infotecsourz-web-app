@@ -10,11 +10,11 @@ export default function DashboardLayout({ children }) {
           <div className='col-span-12 lg:col-span-2'>
             <Sidebar />
           </div>
-          <div className='w-full mx-auto bg-dashboard_background col-span-12 lg:col-span-10'>
+          <div className='min-h-screen w-full mx-auto bg-dashboard_background col-span-12 lg:col-span-10'>
             <div className='bg-white px-5 border-b'>
               <DashboardHeader />
             </div>
-            <div className='px-5 max-w-[1300px] mx-auto '>{children}</div>
+            <div className='px-5 pb-6 max-w-[1300px] mx-auto'>{children}</div>
           </div>
         </div>
       </StateProvider>

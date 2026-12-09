@@ -1,30 +1,20 @@
+'use client';
 import React, { useContext } from 'react';
-import styles from '@/app/styles.module.css';
+import config from '@/config';
 import { StateContext } from '@/context/StateProvider';
-import { redirect, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import Swal from 'sweetalert2';
-import { useSession } from 'next-auth/react';
 import { useAuth } from '@/context/AuthProvider';
+import { NEW_ORDER_STEPS, getStepHint } from '../../stepConfig';
 
 const SlideFoot = ({ handlePrev, handleNext, currentSlide }) => {
-  const {
-    photoType,
-    modelCost,
-    orderName,
-    formats,
-    platforms,
-    backgroundColor,
-    alignments,
-    openOptions,
-    productTotalCost,
-    modelTotalCost,
-    selectedPackage,
-  } = useContext(StateContext);
+  const state = useContext(StateContext);
+  const { photoType, productTotalCost, modelTotalCost } = state;
 
   const router = useRouter();
-  const session = useSession();
-  const user = session?.data?.user;
   const { userData } = useAuth();
+  const hint = getStepHint(currentSlide, state);
+  const isPayAsGo = userData?.subscription?.plan_type === 'pay-as-go';
 
   const goToNextPage = () => {
     if (currentSlide === 7) {
@@ -60,52 +50,36 @@ const SlideFoot = ({ handlePrev, handleNext, currentSlide }) => {
   };
 
   return (
-    <div className='mt-5 flex items-center justify-between'>
-      <p
-        className={`text-md mt-2 font-bold text-black ${
-          currentSlide === 1 ||
-          userData?.subscription?.plan_type !== 'pay-as-go'
-            ? 'opacity-0'
-            : ''
-        }`}
-      >
-        ${photoType === 'model' ? modelTotalCost : productTotalCost}
-        <span className='text-sm font-normal'>/image</span>
-      </p>
-      <div className=''>
+    <div className='mt-6 flex items-center justify-between gap-4 border-t border-shadow pt-4'>
+      <div className='text-sm text-gray-500'>
+        {hint ||
+          (currentSlide < 7
+            ? `Next: ${NEW_ORDER_STEPS[currentSlide].short}`
+            : 'Next: upload your photos')}
+        {/* when the side summary is hidden, keep the per-photo price visible */}
+        {!config.show_order_preview && isPayAsGo && currentSlide > 1 && (
+          <span className='ml-3 font-bold text-black'>
+            ${photoType === 'model' ? modelTotalCost : productTotalCost}
+            <span className='text-sm font-normal'>/image</span>
+          </span>
+        )}
+      </div>
+      <div className='flex shrink-0 gap-3'>
         <button
+          type='button'
           disabled={currentSlide === 1}
           onClick={handlePrev}
-          className={`mr-3 ${styles.btn_shadow}`}
+          className='rounded-lg border-2 border-shadow px-5 py-2 text-sm font-semibold hover:bg-dashboard_background disabled:cursor-not-allowed disabled:opacity-40'
         >
           Back
         </button>
         <button
+          type='button'
           onClick={goToNextPage}
-          disabled={
-            (currentSlide === 1 && photoType === '') ||
-            (currentSlide === 2 && orderName === '') ||
-            (currentSlide === 3 &&
-              Object.values(formats).every((value) => value === false)) ||
-            (currentSlide === 4 && backgroundColor === '') ||
-            (currentSlide === 5 &&
-              Object.values(platforms).every((value) => value === false)) ||
-            (currentSlide == 6 &&
-              !(
-                openOptions.isOriginalAspect ||
-                alignments.ratio ||
-                alignments.horizontalAlignment ||
-                alignments.verticalAlignment ||
-                alignments.marginOverall ||
-                alignments.marginLeft ||
-                alignments.marginRight ||
-                alignments.marginTop ||
-                alignments.marginBottom
-              ))
-          }
-          className={styles.btn_main}
+          disabled={Boolean(hint)}
+          className='rounded-lg bg-main px-5 py-2 text-sm font-semibold text-white hover:bg-mainHover disabled:cursor-not-allowed disabled:bg-shadow disabled:text-black'
         >
-          Next
+          {currentSlide === 7 ? 'Continue to upload' : 'Next'}
         </button>
       </div>
     </div>
