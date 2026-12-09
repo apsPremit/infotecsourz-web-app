@@ -1,6 +1,4 @@
 'use client';
-import Image from 'next/image';
-import logo from '@/assets/images/logo.png';
 import React, { useState } from 'react';
 import Link from 'next/link';
 import OtpInput from 'react-otp-input';
@@ -15,9 +13,11 @@ import { useSearchParams } from 'next/navigation';
 import { setTime } from '@/redux/features/timeSlice';
 import Spinner from '@/components/ui/Spinner';
 import Timer from '../Timer/Timer';
+import { buttonClass } from '../shared/styles';
+
 const OtpVerifyForm = () => {
   const [otp, setOtp] = useState(null);
-  const [verifyOtp, { isError, isSuccess, isLoading }] = useVerifyOtpMutation();
+  const [verifyOtp, { isLoading }] = useVerifyOtpMutation();
   const [forgetPassword, { isLoading: forgetLoading }] =
     useForgetPasswordMutation();
   const dispatch = useDispatch();
@@ -25,6 +25,7 @@ const OtpVerifyForm = () => {
   const time = useSelector((state) => state.timer.time);
   const search = useSearchParams();
   const email = search.get('email');
+
   const handleOpt = async () => {
     const response = await verifyOtp({ otp });
     if (response.error) {
@@ -51,49 +52,67 @@ const OtpVerifyForm = () => {
   };
 
   return (
-    <div className='rounded-lg bg-white p-12 flex items-center flex-col'>
-      <Image src={logo} alt='logo' width={56} height={50} />
-      <h2 className='my-4 text-3xl'>Verify OTP</h2>
-      <p className='mb-3 text-sm '>
-        Enter the OTP we sent to your email address.
+    <div>
+      <Link
+        href='/forget-password'
+        className='mb-5 inline-block text-[13.5px] text-[#6b6880] hover:text-main'
+      >
+        ← Back
+      </Link>
+      <h1 className='mb-1.5 text-[25px] font-semibold text-[#17142b]'>
+        Check your email
+      </h1>
+      <p className='mb-3 text-sm text-[#6b6880]'>
+        Enter the 6-digit code we sent to your email address.
       </p>
+      {email && (
+        <div className='mb-5 inline-flex items-center rounded-full bg-[#f1edff] px-3 py-1.5 text-[13px] font-medium text-[#32249b]'>
+          {email}
+        </div>
+      )}
 
-      {/* ??????????????????Otp ****** */}
-      <div className='mb-3'>
+      <div className='mb-4 mt-1'>
         <OtpInput
           value={otp}
           onChange={setOtp}
           numInputs={6}
-          renderSeparator={<span> </span>}
-          renderInput={(props) => <input {...props} />}
-          inputStyle={{
-            width: '35px',
-            height: '35px',
-            border: '2px solid #333',
-            margin: '10px',
-            borderRadius: '3px',
-          }}
+          containerStyle={{ justifyContent: 'space-between', gap: '8px' }}
+          renderInput={(props) => (
+            <input
+              {...props}
+              className='aspect-square w-full max-w-[52px] rounded-xl border border-shadow text-center text-[22px] font-semibold outline-0 focus:border-main focus:ring-4 focus:ring-[#e4dcff]'
+              style={{ width: '100%' }}
+            />
+          )}
         />
       </div>
 
-      {time > 0 ? (
-        <Timer />
-      ) : forgetLoading ? (
-        <Spinner />
-      ) : (
-        <button onClick={handleResend} className='hover:underline'>
-          Resend
-        </button>
-      )}
+      <div className='mb-5 flex items-center justify-between text-[13.5px] text-[#6b6880]'>
+        {time > 0 ? (
+          <Timer />
+        ) : forgetLoading ? (
+          <Spinner />
+        ) : (
+          <span>
+            No code?{' '}
+            <button
+              onClick={handleResend}
+              className='font-medium text-main hover:underline'
+            >
+              Resend
+            </button>
+          </span>
+        )}
+      </div>
+
       <button
         onClick={handleOpt}
-        className='bg-main my-5 w-full rounded-lg px-3 py-3 text-center font-bold text-white hover:bg-[#5736ce] disabled:bg-opacity-50'
+        className={buttonClass}
         type='submit'
+        disabled={isLoading}
       >
-        <span className='flex items-center justify-center gap-2'>
-          Send Otp
-          {isLoading && <Spinner />}
-        </span>
+        Verify and continue
+        {isLoading && <Spinner />}
       </button>
       <Toaster />
     </div>
