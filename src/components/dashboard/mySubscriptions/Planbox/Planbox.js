@@ -3,6 +3,7 @@
 import React from 'react';
 import moment from 'moment';
 import Link from 'next/link';
+import { canRenew, renewHref } from '@/components/dashboard/ui/PlanAlert';
 
 const PlanBox = ({ subscription }) => {
   const {
@@ -42,12 +43,22 @@ const PlanBox = ({ subscription }) => {
               Renews or expires on {moment(expiration).format('MMM D, YYYY')}
             </p>
           )}
-          <Link
-            href='/dashboard/pricing'
-            className='mt-5 inline-block rounded-lg bg-white px-4 py-2 text-sm font-semibold text-main hover:bg-gray-100'
-          >
-            Upgrade plan
-          </Link>
+          <div className='mt-5 flex flex-wrap gap-2'>
+            <Link
+              href='/dashboard/pricing'
+              className='inline-block rounded-lg bg-white px-4 py-2 text-sm font-semibold text-main hover:bg-gray-100'
+            >
+              Upgrade plan
+            </Link>
+            {canRenew(subscription) && (
+              <Link
+                href={renewHref(subscription)}
+                className='inline-block rounded-lg border border-white/60 px-4 py-2 text-sm font-semibold text-white hover:bg-white/10'
+              >
+                Renew now
+              </Link>
+            )}
+          </div>
         </div>
         <dl className='grid grid-cols-2 gap-x-8 gap-y-3 text-sm'>
           <div>
