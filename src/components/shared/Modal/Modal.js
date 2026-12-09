@@ -56,14 +56,14 @@ export default function Modal({ isOpen, setIsOpen }) {
                     <div className='space-x-5'>
                       <button
                         type='button'
-                        className='inline-flex justify-center rounded-md border border-transparent bg-red-200 px-4 py-2 text-sm font-medium text-red-900 hover:bg-red-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2'
+                        className='inline-flex justify-center rounded-lg border border-shadow bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-main focus-visible:ring-offset-2'
                         onClick={closeModal}
                       >
                         Cancel
                       </button>
                       <button
                         type='button'
-                        className='inline-flex justify-center rounded-md border border-transparent bg-blue-500 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2'
+                        className='inline-flex justify-center rounded-lg border bg-main px-4 py-2 text-sm font-semibold text-white hover:bg-mainHover focus:outline-none focus-visible:ring-2 focus-visible:ring-main focus-visible:ring-offset-2'
                         onClick={closeModal}
                       >
                         Checkout

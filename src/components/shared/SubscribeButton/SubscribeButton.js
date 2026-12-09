@@ -14,7 +14,7 @@ export const SubscribeButton = () => {
         userData?.able_free_trial == '' ||
         userData?.able_free_trial === false
       }
-      className='mt-5 w-full bg-blue-400 py-2 text-white hover:bg-blue-500 disabled:bg-blue-200 '
+      className='mt-5 w-full rounded-lg bg-main py-2.5 font-semibold text-white hover:bg-mainHover disabled:cursor-not-allowed disabled:bg-gray-300'
     >
       Get Free Trial
     </button>
