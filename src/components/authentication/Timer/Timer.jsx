@@ -20,9 +20,9 @@ const Timer = () => {
     }
   }, [time]);
   return (
-    <div>
-      <p>Resend OTP in {formatTime(time)}</p>
-    </div>
+    <p>
+      Resend code in <b className='text-[#17142b]'>{formatTime(time)}</b>
+    </p>
   );
 };
 

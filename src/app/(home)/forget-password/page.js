@@ -1,14 +1,15 @@
 import ResetForm from '@/components/authentication/ResetForm/ResetForm';
-import styles from '@/app/styles.module.css';
+import AuthLayout from '@/components/authentication/AuthLayout';
 
-const PasswordReset = () => {
-  return (
-    <div
-      className={`flex h-screen w-screen items-center justify-center ${styles.bg_image}`}
-    >
-      <ResetForm />
-    </div>
-  );
+export const metadata = {
+  title: 'Forgot password | Infotecsourz',
+  description: '$20 Free Credit Photo Retouching App',
 };
+
+const PasswordReset = () => (
+  <AuthLayout>
+    <ResetForm />
+  </AuthLayout>
+);
 
 export default PasswordReset;
