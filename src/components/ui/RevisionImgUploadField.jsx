@@ -4,32 +4,31 @@ import { BsUpload } from 'react-icons/bs';
 
 const RevisionImgUploadField = ({ uploadEvent, isDragging, dragProps }) => {
   return (
-    <div {...dragProps} className='w-full'>
-      <label
-        className={`${
-          isDragging ? 'bg-gray-200' : 'bg-gray-50'
-        }  hover:bg-gray-100 flex  items-center justify-center w-full h-80 border-2 border-gray-300 border-dashed rounded-lg `}
-      >
-        {isDragging ? (
-          <p>Drop Here</p>
-        ) : (
-          <div className='flex flex-col items-center justify-center pt-5 pb-6'>
-            <span className='text-2xl mb-3'>
-              <BsUpload />
-            </span>
-            <button
-              type='button'
-              // disabled={isUploaded}
-              onClick={uploadEvent}
-              className='bg-blue-500 px-2 py-1.5 rounded text-white disabled:opacity-20 disabled:bg-blue-100'
-            >
-              Upload Images
-            </button>
-            <span>or</span>
-            <button> Drop Images</button>
-          </div>
-        )}
-      </label>
+    <div
+      {...dragProps}
+      className={`flex flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 py-8 text-center ${
+        isDragging
+          ? 'border-main bg-[#e6e0ff]'
+          : 'border-[#b9a8ff] bg-[#f1edff]'
+      }`}
+    >
+      {isDragging ? (
+        <p className='font-semibold text-main'>Drop your photos here</p>
+      ) : (
+        <>
+          <span className='mb-2 text-2xl text-main'>
+            <BsUpload />
+          </span>
+          <p className='text-sm font-semibold'>Drag and drop photos here</p>
+          <button
+            type='button'
+            onClick={uploadEvent}
+            className='mt-3 rounded-lg bg-main px-4 py-2 text-sm font-semibold text-white hover:bg-mainHover'
+          >
+            Choose photos
+          </button>
+        </>
+      )}
     </div>
   );
 };

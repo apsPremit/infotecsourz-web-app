@@ -1,40 +1,49 @@
 'use client';
+import { StateContext } from '@/context/StateProvider';
 import { useContext } from 'react';
 import { BsUpload } from 'react-icons/bs';
-import { StateContext } from '../../../../context/StateProvider';
 
 const UploadField = ({ uploadEvent, isDragging, dragProps }) => {
-  const { uploadedImageCount, imageQuantityFromUrl } = useContext(StateContext);
-  const isUploaded = uploadedImageCount > 0 || imageQuantityFromUrl;
+  const { imageQuantityFromUrl } = useContext(StateContext);
+  // A link and file uploads cannot be mixed in one order.
+  const usingLink = Boolean(imageQuantityFromUrl);
+
   return (
-    <div
-      {...dragProps}
-      className={`${imageQuantityFromUrl && 'pointer-events-none'}`}
-    >
-      <label
-        className={`${
-          isDragging ? 'bg-gray-200' : 'bg-gray-50'
-        }  hover:bg-gray-100 flex flex-col items-center justify-center w-full h-64 border-2 border-gray-300 border-dashed rounded-lg `}
+    <div {...dragProps} className={usingLink ? 'pointer-events-none' : ''}>
+      <div
+        className={`flex min-h-[220px] w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-4 py-8 text-center transition ${
+          usingLink
+            ? 'border-shadow bg-gray-50 opacity-50'
+            : isDragging
+              ? 'border-main bg-[#e6deff]'
+              : 'border-[#b9a8f7] bg-[#f1edff]'
+        }`}
       >
+        <span className='flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-2xl text-main'>
+          <BsUpload />
+        </span>
         {isDragging ? (
-          <p>Drop Here</p>
+          <p className='font-semibold text-main'>Drop your photos here</p>
         ) : (
-          <div className='flex flex-col items-center justify-center pt-5 pb-6'>
-            <span className='text-2xl mb-3'>
-              <BsUpload />
-            </span>
+          <>
+            <h3 className='text-base font-semibold'>
+              Drag and drop your photos here
+            </h3>
             <button
-              // disabled={isUploaded}
+              type='button'
               onClick={uploadEvent}
-              className='bg-blue-500 px-2 py-1.5 rounded text-white disabled:opacity-20 disabled:bg-blue-100'
+              className='rounded-lg bg-main px-5 py-2.5 text-sm font-semibold text-white hover:bg-mainHover'
             >
-              Upload Images
+              Choose photos
             </button>
-            <span>or</span>
-            <button> Drop Images</button>
-          </div>
+            <p className='text-xs text-gray-500'>
+              {usingLink
+                ? 'You added a link. Remove it to upload files instead.'
+                : 'JPG, PNG, TIFF, PSD, RAW and more'}
+            </p>
+          </>
         )}
-      </label>
+      </div>
     </div>
   );
 };

@@ -1,96 +1,60 @@
 'use client';
-import React, { useState } from 'react';
+import React from 'react';
+import Link from 'next/link';
 import OrderRow from '../OrderRow/OrderRow';
-import { ImSpinner2 } from 'react-icons/im';
+
+const HEADINGS = [
+  'Order',
+  'Name',
+  'Files',
+  'Status',
+  'Created',
+  'Return time',
+  'Details',
+  'Revision',
+  'Revised files',
+];
 
 const OrderTable = ({ orders }) => {
-  const [loading, setLoading] = useState(false);
+  if (!orders || orders.length < 1) {
+    return (
+      <div className='rounded-xl border border-shadow bg-white p-10 text-center'>
+        <p className='font-semibold'>No orders yet</p>
+        <p className='mb-4 mt-1 text-sm text-gray-500'>
+          Your orders will show up here once you place one.
+        </p>
+        <Link
+          href='/dashboard/new_order'
+          className='inline-block rounded-lg bg-main px-4 py-2 text-sm font-semibold text-white hover:bg-mainHover'
+        >
+          Create your first order
+        </Link>
+      </div>
+    );
+  }
 
   return (
-    <div>
-      {loading ? (
-        <div className='flex items-center justify-center text-xl text-main'>
-          <ImSpinner2 className='animate-spin' />
-        </div>
-      ) : (
-        orders.length >= 1 && (
-          <div className='flex flex-col bg-white'>
-            <div className='-m-1.5 overflow-x-auto'>
-              <div className='inline-block min-w-full p-1.5 align-middle'>
-                <div className='overflow-hidden'>
-                  <table className='min-w-full divide-y divide-gray-200 px-3'>
-                    <thead>
-                      <tr>
-                        <th
-                          scope='col'
-                          className='whitespace-nowrap px-6 py-3 text-left text-sm font-medium text-black'
-                        >
-                          #
-                        </th>
-                        <th
-                          scope='col'
-                          className='whitespace-nowrap px-6 py-3 text-left text-sm font-medium text-black'
-                        >
-                          Order Name
-                        </th>
-                        <th
-                          scope='col'
-                          className='whitespace-nowrap px-6 py-3 text-left text-sm font-medium text-black'
-                        >
-                          Ready File
-                        </th>
-
-                        <th
-                          scope='col'
-                          className='whitespace-nowrap px-6 py-3 text-left text-sm font-medium text-black '
-                        >
-                          Status
-                        </th>
-                        <th
-                          scope='col'
-                          className='whitespace-nowrap px-6 py-3 text-left text-sm font-medium text-black '
-                        >
-                          Created Date
-                        </th>
-                        <th
-                          scope='col'
-                          className='whitespace-nowrap px-6 py-3 text-left text-sm font-medium text-black '
-                        >
-                          Return Time
-                        </th>
-                        <th
-                          scope='col'
-                          className='whitespace-nowrap px-6 py-3 text-left text-sm font-medium text-black '
-                        >
-                          Details
-                        </th>
-
-                        <th
-                          scope='col'
-                          className='whitespace-nowrap px-6 py-3 text-left text-sm font-medium text-black '
-                        >
-                          Revision request
-                        </th>
-                        <th
-                          scope='col'
-                          className='px-6 py-3 text-left text-sm font-medium text-black whitespace-nowrap '
-                        >
-                          Resolved File
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className='dark:divide-gray-700 divide-y divide-gray-200'>
-                      {orders.map((order) => (
-                        <OrderRow key={order?._id} order={order} />
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-          </div>
-        )
-      )}
+    <div className='overflow-x-auto rounded-xl border border-shadow bg-white'>
+      <table className='min-w-full divide-y divide-gray-100'>
+        <thead>
+          <tr>
+            {HEADINGS.map((heading) => (
+              <th
+                key={heading}
+                scope='col'
+                className='whitespace-nowrap px-5 py-3 text-left text-xs font-semibold text-gray-500'
+              >
+                {heading}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className='divide-y divide-gray-100'>
+          {orders.map((order) => (
+            <OrderRow key={order?._id} order={order} />
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 };

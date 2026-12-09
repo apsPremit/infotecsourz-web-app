@@ -184,10 +184,25 @@ const UploadPage = () => {
     await Promise.all(uploadPromises);
   };
 
+  const hasLoading = images.some((image) => image.loading);
+  const nothingAdded = images.length === 0 && !fileUrl;
+  const footerHint = nothingAdded
+    ? 'Add at least one photo or link to continue'
+    : hasLoading
+      ? 'Your photos are still uploading'
+      : 'Next: add instructions and choose delivery time';
+
   return (
-    <div className='bg-white p-5'>
-      <h1 className='text-xl font-bold py-3'>Upload</h1>
-      <div>
+    <div className='rounded-xl bg-white p-6'>
+      <p className='text-xs font-semibold uppercase tracking-wider text-main'>
+        Last step
+      </p>
+      <h1 className='mb-1 mt-1 text-2xl font-bold'>Upload your photos</h1>
+      <p className='text-sm text-gray-500'>
+        Add the photos you want edited. Your choices from the earlier steps are
+        saved.
+      </p>
+      <div className='mt-5'>
         <div className=''>
           <ImageUploading
             allowNonImageType
@@ -195,8 +210,8 @@ const UploadPage = () => {
             multiple
             value={images}
             onChange={onChange}
-            maxNumber={100000}
             dataURLKey='data_url'
+            maxNumber={100000}
             acceptType={imageFormats}
           >
             {({
@@ -209,24 +224,32 @@ const UploadPage = () => {
               dragProps,
             }) => (
               <div>
-                <div className='grid grid-cols-1 lg:grid-cols-2 md:gap-16 space-y-8 lg:space-y-0'>
-                  <div className='verticalLine relative'>
-                    <span className='verticalOr'></span>
-                    <div>
-                      <UploadField
-                        uploadEvent={onImageUpload}
-                        isDragging={isDragging}
-                        dragProps={{ ...dragProps }}
-                      />
-                    </div>
-                  </div>
-                  <div className=' md:hidden flex items-center text-gray-400  uppercase before:flex-[1_1_0%] before:border-t before:mr-6 after:flex-[1_1_0%] after:border-t after:ml-6 dark:text-gray-500 before:border-shadow after:border-shadow'>
-                    Or
-                  </div>
-                  {/* right side  */}
+                <UploadField
+                  uploadEvent={onImageUpload}
+                  isDragging={isDragging}
+                  dragProps={{ ...dragProps }}
+                />
 
-                  <div>
-                    {/* input link  */}
+                {/* input link  */}
+                <details
+                  className='group mt-4 rounded-xl border border-shadow'
+                  open={Boolean(fileUrl)}
+                >
+                  <summary className='flex cursor-pointer list-none items-center justify-between px-4 py-3.5'>
+                    <span>
+                      <span className='block text-sm font-semibold'>
+                        Or import from a link
+                      </span>
+                      <span className='block text-xs text-gray-500'>
+                        Google Drive, Dropbox, WeTransfer, FTP or any public
+                        link. Best for large batches.
+                      </span>
+                    </span>
+                    <span className='text-main transition group-open:rotate-180'>
+                      ▾
+                    </span>
+                  </summary>
+                  <div className='px-4 pb-4'>
                     <ImageUploadInputField
                       images={images}
                       isUploading={isUploading}
@@ -234,10 +257,10 @@ const UploadPage = () => {
                       setFileUrl={setFileUrl}
                     />
                   </div>
-                </div>
+                </details>
 
                 {/* show images  */}
-                <div className='my-10'>
+                <div className='mt-8'>
                   <ShowImages
                     // uploadHandler={handleImageUploading}
                     uploadedImage={uploadedImages}
@@ -254,19 +277,23 @@ const UploadPage = () => {
           </ImageUploading>
           {/* process button  */}
           <div>
-            <div className='flex  justify-end gap-5'>
-              <button
-                onClick={() => router.back()}
-                className={styles.btn_shadow}
-              >
-                Back
-              </button>
-              <button
-                onClick={handleProceed}
-                className='text-white px-3.5 py-2 bg-main hover:bg-mainHover  rounded  flex disabled:opacity-20 disabled:cursor-not-allowed'
-              >
-                Proceed
-              </button>
+            <div className='mt-5 flex items-center justify-between gap-4 border-t border-shadow pt-4'>
+              <p className='text-sm text-gray-500'>{footerHint}</p>
+              <div className='flex gap-3'>
+                <button
+                  onClick={() => router.back()}
+                  className={styles.btn_shadow}
+                >
+                  Back
+                </button>
+                <button
+                  onClick={handleProceed}
+                  disabled={hasLoading || nothingAdded}
+                  className='flex rounded-lg bg-main px-5 py-2 font-semibold text-white hover:bg-mainHover disabled:cursor-not-allowed disabled:bg-gray-300'
+                >
+                  Continue
+                </button>
+              </div>
             </div>
           </div>
           <NotificationModal isOpen={isOpen} setIsOpen={setOpen} />

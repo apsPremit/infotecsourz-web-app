@@ -22,8 +22,8 @@ const SinglePackage = ({ plan }) => {
       return router.push(`/dashboard/pricing/no-payment?plan=${plan?.id}`);
     }
     Swal.fire({
-      title: 'Are you sure for subscribe this package?',
-      text: `your previous subscription will be cancel`,
+      title: 'Subscribe to this plan?',
+      text: `Your current plan will be cancelled and replaced by this one.`,
       showCancelButton: true,
       confirmButtonColor: '#3085d6',
       cancelButtonColor: '#d33',
@@ -55,182 +55,154 @@ const SinglePackage = ({ plan }) => {
     title,
   } = plan || {};
 
+  const isCurrent = id === userData?.subscription?.plan_id;
+  const trialUsed = type === 'free' && userData?.able_free_trial === false;
+  const perPhoto = credit > 0 && price > 0 ? getPerCost(price, credit) : null;
+
+  const features = [
+    ...(spec || []),
+    credit > 0 ? `${credit} credits` : null,
+    credit > 0 ? `${credit} photos` : null,
+    type === 'pay-as-go' ? 'Unlimited credits' : null,
+    type === 'pay-as-go' ? 'Unlimited photos' : null,
+    free_credit > 0 ? `${free_credit} credits` : null,
+    free_credit > 0 ? `${free_credit} photos` : null,
+    turn_around_time?.length > 0
+      ? `${
+          turn_around_time.length > 1
+            ? `${turn_around_time[0]}-${turn_around_time[turn_around_time.length - 1]}`
+            : turn_around_time[0]
+        } hours turn around time`
+      : null,
+    type === 'pay-as-go' ? '$0.39 to $6.59 per photo' : null,
+    'All services included',
+  ].filter(Boolean);
+
   return (
     <>
-      <div className={`border-shadow rounded   p-5 shadow relative bg-white `}>
-        <label className='cursor-pointer ' htmlFor={plan_name}>
-          <div className='min-h-[52px]'>
-            <h1 className='font-bold text-2xl capitalize'>{plan_name}</h1>
-            {price > 0 && (
-              <h3 className='font-bold'>
-                ${price}
-                {bill_type && (
-                  <span className=''>
-                    /
-                    {bill_type === 'custom'
-                      ? validity + 'Days'
-                      : bill_type?.split('ly')[0]}
-                  </span>
-                )}
-              </h3>
-            )}
-            {free_credit > 0 && (
-              <h3 className='font-bold'>
-                {free_credit} <span>Credit/{validity} Days</span>
-              </h3>
-            )}
-            {type === 'pay-as-go' && (
-              <h3 className='font-bold'>$0.39 to $6.59/photo</h3>
-            )}
-            {title && <p className='text-sm'>{title}</p>}
-          </div>
+      <div
+        className={`relative flex flex-col rounded-xl border bg-white p-6 ${
+          isCurrent ? 'border-2 border-main' : 'border-shadow'
+        }`}
+      >
+        {isCurrent && (
+          <span className='absolute -top-3 left-5 rounded-full bg-main px-3 py-0.5 text-xs font-semibold text-white'>
+            Your plan
+          </span>
+        )}
+        <div className='min-h-[88px]'>
+          <h1 className='text-xl font-bold capitalize'>{plan_name}</h1>
+          {price > 0 && (
+            <p className='mt-1 text-3xl font-bold'>
+              ${price}
+              {bill_type && (
+                <span className='text-sm font-normal text-gray-500'>
+                  {' '}
+                  /{' '}
+                  {bill_type === 'custom'
+                    ? `${validity} days`
+                    : bill_type?.split('ly')[0]}
+                </span>
+              )}
+            </p>
+          )}
+          {free_credit > 0 && (
+            <p className='mt-1 text-3xl font-bold'>
+              {free_credit}
+              <span className='text-sm font-normal text-gray-500'>
+                {' '}
+                credits / {validity} days
+              </span>
+            </p>
+          )}
+          {type === 'pay-as-go' && (
+            <p className='mt-1 text-xl font-bold'>$0.39 to $6.59 / photo</p>
+          )}
+          {title && <p className='mt-1 text-sm text-gray-500'>{title}</p>}
+        </div>
 
-          <hr className='my-3' />
+        {perPhoto && (
+          <span className='mt-3 self-start rounded-lg bg-green-50 px-2.5 py-1 text-xs font-semibold text-green-600'>
+            ${perPhoto} per photo
+          </span>
+        )}
 
-          <div className='min-h-[150px]'>
-            <ul className='mb-3'>
-              {spec?.map((sp, index) => (
-                <li className='list-inside list-disc' key={index}>
-                  {sp}
-                </li>
+        <ul className='my-5 grid flex-1 content-start gap-2.5 text-sm'>
+          {features.map((feature) => (
+            <li key={feature} className='flex items-start gap-2'>
+              <IoMdCheckmark className='mt-0.5 flex-none text-green-600' />
+              <span>{feature}</span>
+            </li>
+          ))}
+        </ul>
+
+        {facilities?.length > 0 && (
+          <div className='mb-3'>
+            <button
+              onClick={() => setShowDetails(!showDetails)}
+              className='text-sm font-semibold text-main'
+            >
+              {showDetails ? 'Fewer features' : 'More features'}
+            </button>
+            <div className={showDetails ? 'mt-2' : 'hidden'}>
+              {facilities.map((item, i) => (
+                <p key={i} className='my-2 flex items-start gap-2 text-sm'>
+                  <IoMdCheckmark className='mt-0.5 flex-none text-green-600' />
+                  <span>{item}</span>
+                </p>
               ))}
-              {credit > 0 && (
-                <li className='list-inside list-disc'>{credit} Credits</li>
-              )}
-              {credit > 0 && (
-                <li className='list-inside list-disc'>{credit} Photos</li>
-              )}
-              {type === 'pay-as-go' && (
-                <li className='list-inside list-disc'>Unlimited Credits</li>
-              )}
-              {type === 'pay-as-go' && (
-                <li className='list-inside list-disc'>Unlimited Photos</li>
-              )}
-              {free_credit > 0 && (
-                <li className='list-inside list-disc'>{free_credit} Credits</li>
-              )}
-              {free_credit > 0 && (
-                <li className='list-inside list-disc'>{free_credit} Photos</li>
-              )}
-
-              {turn_around_time.length > 0 && (
-                <li className='list-inside list-disc'>
-                  {turn_around_time?.length > 1
-                    ? `${turn_around_time[0]}-${
-                        turn_around_time[turn_around_time.length - 1]
-                      }`
-                    : turn_around_time[0]}{' '}
-                  Turn around time
-                </li>
-              )}
-
-              {credit > 0 && (
-                <li className='list-inside list-disc'>
-                  ${getPerCost(price, credit)} price per photo
-                </li>
-              )}
-              {type === 'pay-as-go' && (
-                <li className='list-inside list-disc'>
-                  $0.39 to $6.59 per photo
-                </li>
-              )}
-
-              <li className='list-inside list-disc'>All service included</li>
-            </ul>
-
-            {/* details  */}
-            <div>
-              <div className='flex b flex-col'>
-                <div className='flex justify-start'>
-                  <button
-                    onClick={() => setShowDetails(!showDetails)}
-                    className='text-blue-500 underline'
-                  >
-                    More Features
-                  </button>
-                </div>
-                <div className={`${showDetails ? '' : 'hidden'}`}>
-                  <ul className='list-inside list-disc'>
-                    {facilities?.map((item, i) => (
-                      <p key={i} className='gap-x-2 flex items-center my-5'>
-                        <span className='text-sm'>
-                          {' '}
-                          <IoMdCheckmark color={'green'} />
-                        </span>
-                        <span>{item}</span>
-                      </p>
-                    ))}
-                  </ul>
-                </div>
-              </div>
             </div>
+          </div>
+        )}
 
-            {type === 'pay-as-go' && (
-              <button
-                onClick={() => setShowPricingModal(true)}
-                className='gap-x-2 flex items-center my-2 text-main  underline outline-0 border-0'
+        {type === 'pay-as-go' && (
+          <button
+            onClick={() => setShowPricingModal(true)}
+            className='mb-3 self-start text-sm font-semibold text-main underline'
+          >
+            About pricing
+          </button>
+        )}
+
+        {isCurrent ? (
+          <div className='grid gap-2'>
+            {type === 'paid' && (
+              <Link
+                href={`/dashboard/buy-credit?plan=${id}`}
+                className='rounded-lg bg-green-500 px-3.5 py-2.5 text-center text-sm font-semibold text-white hover:bg-green-600'
               >
-                About Pricing
-              </button>
+                Add credit
+              </Link>
+            )}
+            <button
+              disabled
+              title='You already have this plan. Choose another plan.'
+              className='w-full rounded-lg bg-gray-200 px-3.5 py-2.5 text-sm font-semibold text-gray-500'
+            >
+              Current plan
+            </button>
+          </div>
+        ) : (
+          <div className='group relative flex justify-center'>
+            <button
+              disabled={trialUsed}
+              onClick={() => handleNavigation(plan)}
+              className='w-full rounded-lg bg-main px-3.5 py-2.5 text-sm font-semibold text-white hover:bg-mainHover disabled:cursor-not-allowed disabled:bg-gray-300'
+            >
+              {type === 'free' ? 'Start free trial' : 'Subscribe'}
+            </button>
+            {type === 'pay-as-go' && (
+              <span className='absolute -top-10 scale-0 rounded bg-slate-500 p-2 text-xs text-white transition-all group-hover:scale-100'>
+                Charge depends on your retouching needs.
+              </span>
+            )}
+            {trialUsed && (
+              <span className='absolute -top-10 scale-0 rounded bg-slate-800 p-2 text-xs text-white transition-all group-hover:scale-100'>
+                You already used the free trial
+              </span>
             )}
           </div>
-
-          <div>
-            {id === userData?.subscription?.plan_id ? (
-              <div className=' relative  flex justify-center'>
-                <div className='w-full flex flex-col'>
-                  {type === 'paid' && (
-                    <Link
-                      className='text-sm space-y-2 hover:text-main'
-                      href={`/dashboard/buy-credit?plan=${id}`}
-                    >
-                      <button className='px-3 py-1.5 bg-green-500 text-white rounded w-full'>
-                        Add credit
-                      </button>
-                    </Link>
-                  )}
-                  <label htmlFor='' className='group flex flex-col'>
-                    <button
-                      disabled
-                      className=' py-2 mt-2 px-3.5 text-white bg-mainHover rounded w-full  '
-                    >
-                      Current Plan
-                    </button>
-                    <span className='absolute -top-10 scale-0 transition-all rounded bg-slate-800 p-2 text-xs text-white group-hover:scale-100'>
-                      You already have this plan. Choose another plan.
-                    </span>
-                  </label>
-                </div>
-              </div>
-            ) : (
-              <div className='group relative  flex justify-center'>
-                <button
-                  disabled={
-                    type === 'free' && userData?.able_free_trial === false
-                  }
-                  onClick={() => handleNavigation(plan)}
-                  className={`${
-                    selectedPackage.plan_name === plan_name
-                      ? 'bg-green-500 hover:bg-green-600 rounded w-full disabled:bg-green-200'
-                      : 'bg-blue-500 hover:bg-blue-600 rounded w-full disabled:bg-blue-200'
-                  } py-2 mt-2 my-5 px-3.5 text-white `}
-                >
-                  {type == 'free' ? 'Start Free Trial' : 'Subscribe'}
-                </button>
-                {type === 'pay-as-go' && (
-                  <span className='absolute -top-10 scale-0 transition-all rounded bg-slate-500 p-2 text-xs text-white group-hover:scale-100'>
-                    Charge depends on your retouching needs.
-                  </span>
-                )}
-                {type === 'free' && userData?.able_free_trial === false && (
-                  <span className='absolute -top-10 scale-0 transition-all rounded bg-slate-800 p-2 text-xs text-white group-hover:scale-100'>
-                    You already used free trial
-                  </span>
-                )}
-              </div>
-            )}
-          </div>
-        </label>
+        )}
       </div>
       <PricingTable
         isShowPricingModal={isShowPricingModal}

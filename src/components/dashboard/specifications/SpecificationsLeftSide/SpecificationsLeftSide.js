@@ -3,106 +3,90 @@ import config from '@/config';
 import { useAuth } from '@/context/AuthProvider';
 import { StateContext } from '@/context/StateProvider';
 import axios from 'axios';
-import moment from 'moment';
 import { useSession } from 'next-auth/react';
 import React, { useContext, useEffect, useState } from 'react';
 
+// Turn around options come from the customer's plan.
 const SpecificationsLeftSide = () => {
-  const {
-    orderName,
-    uploadedImageCount,
-    imageQuantityFromUrl,
-    setReturnTime,
-    returnTime,
-    images,
-  } = useContext(StateContext);
-
+  const { orderName, imageQuantityFromUrl, setReturnTime, returnTime, images } =
+    useContext(StateContext);
   const { userData } = useAuth();
   const session = useSession();
   const accessToken = session?.data?.user?.accessToken;
   const [plan, setPlan] = useState(null);
 
-  const planId = userData?.subscription.plan_id;
   useEffect(() => {
     const fetchPlan = async () => {
-      try {
-        const response = await axios.get(
-          `${config.api_base_url}/plans/${planId}`,
-          { headers: { Authorization: `Bearer ${accessToken}` } }
-        );
-        const result = await response.data;
+      const planId = userData?.subscription?.plan_id;
+      if (planId) {
+        try {
+          const response = await axios.get(
+            `${config.api_base_url}/plans/${planId}`,
+            { headers: { Authorization: `Bearer ${accessToken}` } }
+          );
+          const result = await response.data;
 
-        setPlan(result.data);
-      } catch (error) {
-        console.log('error', error);
+          setPlan(result.data);
+        } catch (error) {
+          console.log('error', error);
+        }
       }
     };
     fetchPlan();
-  }, [planId, accessToken]);
+  }, [userData, accessToken]);
 
-  const fields = [
-    { label: 'Order Name', value: orderName, type: 'text' },
-
-    {
-      label: 'Product Uploaded',
-      value: imageQuantityFromUrl > 0 ? imageQuantityFromUrl : images?.length,
-      type: 'text',
-    },
-    {
-      label: 'Created',
-      value: moment(new Date()).format('MMM Do YY'),
-      type: 'text',
-    },
-  ];
-
-  const handleReturnTime = (e) => {
-    setReturnTime(parseInt(e.target.value));
-  };
+  const photos =
+    imageQuantityFromUrl > 0 ? imageQuantityFromUrl : images?.length;
+  const options = plan?.turn_around_time || [];
 
   return (
     <div>
-      <div>
-        <h3 className='mb-3 text-xl font-bold'>Review Order</h3>
-        <p className=''>
-          Check your order details that you’ve uploaded. Make sure all details
-          are perfect.
-        </p>
+      <p className='text-xs font-semibold uppercase tracking-wider text-main'>
+        Almost done
+      </p>
+      <h3 className='mb-1 mt-1 text-2xl font-bold'>Instructions & delivery</h3>
+      <p className='text-sm text-gray-500'>
+        Tell our editors what you want and choose how fast you need it.
+      </p>
+
+      <div className='mt-4 rounded-lg bg-[#f1edff] px-4 py-3 text-sm text-gray-600'>
+        <b className='text-black'>{orderName}</b>
+        {photos ? ` · ${photos} ${photos === 1 ? 'photo' : 'photos'}` : ''}
       </div>
-      <div className='mt-8'>
-        {fields.map((field, index) => (
-          <div className='my-3' key={index}>
-            <label>
-              <span className='mb-4 ml-1 text-sm text-black'>
-                {field?.label}
-              </span>
-              <input
-                type={field?.type}
-                value={field?.value}
-                className='w-full cursor-not-allowed rounded border border-shadow px-3 py-1.5  outline-0 focus:rounded focus:border-main'
-                disabled
-              />
-            </label>
+
+      <div className='mt-6'>
+        <span className='mb-2 block text-sm font-semibold text-gray-700'>
+          How fast do you need it? <span className='text-red-500'>*</span>
+        </span>
+        {options.length > 0 ? (
+          <div className='grid grid-cols-2 gap-3 sm:grid-cols-3'>
+            {options.map((item) => {
+              const selected = Number(returnTime) === Number(item);
+              return (
+                <button
+                  key={item}
+                  type='button'
+                  onClick={() => setReturnTime(parseInt(item))}
+                  className={`rounded-xl border-2 p-3 text-left transition ${
+                    selected
+                      ? 'border-main bg-[#f1edff]'
+                      : 'border-shadow bg-white hover:border-[#b9a8f7]'
+                  }`}
+                >
+                  <b className='block text-base'>{item} hours</b>
+                  <small className='text-xs text-gray-500'>
+                    {selected ? 'Selected' : 'Choose'}
+                  </small>
+                </button>
+              );
+            })}
           </div>
-        ))}
-        <label>
-          <span className='mb-1 ml-1 mt-4 block text-sm text-black'>
-            Select Turn Around Time
-            <span className='text-red-500'>*</span>
-          </span>
-          <select
-            onChange={handleReturnTime}
-            name=''
-            id=''
-            className='w-full rounded border border-shadow px-3 py-1.5 '
-          >
-            <option value=''>Select turn around time</option>
-            {plan?.turn_around_time?.map((item, index) => (
-              <option key={index} value={item}>
-                {`${item} Hours`}
-              </option>
-            ))}
-          </select>
-        </label>
+        ) : (
+          <p className='text-sm text-gray-500'>Loading your options...</p>
+        )}
+        <p className='mt-2 text-xs text-gray-500'>
+          Options come from your plan.
+        </p>
       </div>
     </div>
   );

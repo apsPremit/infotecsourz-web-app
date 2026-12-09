@@ -1,13 +1,14 @@
 'use client';
 import { imageFormats } from '@/assets/images/imgTypes';
+import RevisionImageShow from '@/components/ui/RevisionImageShow';
+import RevisionImgUploadField from '@/components/ui/RevisionImgUploadField';
 import config from '@/config';
+import { useGetRevisionImgUploadUrlMutation } from '@/redux/services/revisionApi';
 import { useParams, useRouter } from 'next/navigation';
+import Link from 'next/link';
 import React, { useState } from 'react';
 import toast, { Toaster } from 'react-hot-toast';
 import ReactImageUploading from 'react-images-uploading';
-import RevisionImgUploadField from '@/components/ui/RevisionImgUploadField';
-import { useGetRevisionImgUploadUrlMutation } from '@/redux/services/revisionApi';
-import RevisionImageShow from '@/components/ui/RevisionImageShow';
 
 const RevisionSubmitPage = ({ order, user }) => {
   const params = useParams();
@@ -23,7 +24,7 @@ const RevisionSubmitPage = ({ order, user }) => {
     const details = form.details.value;
     const formData = {
       order_id: order?.id,
-      user_id: user.userId,
+      user_id: user?.userId,
       details,
       image_source: imageSource,
     };
@@ -35,7 +36,7 @@ const RevisionSubmitPage = ({ order, user }) => {
           method: 'POST',
           headers: {
             'Content-type': 'application/json',
-            Authorization: `Bearer ${user.AccessToken}`,
+            Authorization: `Bearer ${user?.accessToken}`,
           },
           body: JSON.stringify(formData),
         }
@@ -173,115 +174,103 @@ const RevisionSubmitPage = ({ order, user }) => {
     }
   };
 
+  const allUploaded = images.every((image) => image.isUploaded);
+  const isUploading = images.some((image) => image.loading);
+
   return (
-    <div className='bg-white p-10'>
-      <h1 className='mb-3 text-center text-xl font-semibold'>
-        Revision Request
-      </h1>
-      <ReactImageUploading
-        allowNonImageType
-        onError={(error) => console.log('upload error', error)}
-        multiple
-        value={images}
-        onChange={onChange}
-        maxNumber={100000}
-        dataURLKey='data_url'
-        acceptType={imageFormats}
+    <div className='mx-auto max-w-4xl'>
+      <Link
+        href={`/dashboard/order/${orderId}`}
+        className='text-sm font-semibold text-main hover:underline'
       >
-        {({
-          imageList,
-          onImageUpload,
-          onImageRemoveAll,
-          onImageUpdate,
-          onImageRemove,
-          isDragging,
-          dragProps,
-        }) => (
-          <form onSubmit={handleRevisionSubmit} className=''>
-            <div className='grid grid-cols-1 md:grid-cols-2 md:gap-10  '>
-              <div className='w-full'>
-                <div className='mb-5'>
-                  <label className='mb-1 block text-sm' htmlFor='loginEmail'>
-                    Email<span className='text-red-500'>*</span>
-                  </label>
-                  <input
-                    defaultValue={user?.email}
-                    readOnly
-                    type='email'
-                    id='loginEmail'
-                    name='email'
-                    className=' w-full  rounded-md border border-shadow px-3 py-2 outline-0 focus:border-main'
-                  />
-                </div>
-                <div className='mb-5'>
-                  <label className='mb-1 block text-sm' htmlFor='loginEmail'>
-                    OrderId<span className='text-red-500'>*</span>
-                  </label>
-                  <input
-                    defaultValue={order?.id}
-                    readOnly
-                    type='text'
-                    id='orderId'
-                    name='orderId'
-                    className=' w-full  rounded-md border border-shadow px-3 py-2 outline-0 focus:border-main'
-                  />
-                </div>
+        ← Back to order
+      </Link>
+      <div className='mt-3 rounded-xl bg-white p-6 md:p-8'>
+        <p className='text-xs font-semibold uppercase tracking-wider text-main'>
+          Revision
+        </p>
+        <h1 className='mt-1 text-2xl font-bold'>Request a revision</h1>
+        <p className='mb-5 mt-1 text-sm text-gray-500'>
+          Tell our editors what to change. Add example photos if they help.
+        </p>
 
-                <div className='sm:col-span-2'>
-                  <label
-                    htmlFor='message'
-                    className='dark:text-gray-400 mb-2 block text-sm font-medium text-gray-900'
-                  >
-                    Details
-                  </label>
-                  <textarea
-                    id='details'
-                    name='details'
-                    rows={6}
-                    required
-                    className='focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500 block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 shadow-sm'
-                    placeholder='Details...'
-                  />
-                </div>
-              </div>
+        <div className='mb-6 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#f1edff] px-4 py-3 text-sm'>
+          <span>
+            <b>{order?.order_name || 'Your order'}</b>
+            <span className='text-gray-500'> · #{order?.id || orderId}</span>
+          </span>
+          <span className='text-gray-500'>
+            {order?.photo_quantity} photo
+            {Number(order?.photo_quantity) === 1 ? '' : 's'}
+          </span>
+        </div>
 
-              <div>
-                <div>
-                  <div className='mt-5 space-y-8 lg:space-y-0'>
-                    <div className='verticalLine relative'>
-                      <span className='verticalOr'></span>
-                      <div className='w-full'>
-                        <RevisionImgUploadField
-                          uploadEvent={onImageUpload}
-                          isDragging={isDragging}
-                          dragProps={{ ...dragProps }}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <Toaster />
-            </div>
-            <div className='my-10'>
-              <RevisionImageShow
-                images={images}
-                imageSource={imageSource}
-                setImages={setImages}
-              />
-            </div>
-            <div className='flex justify-center'>
-              <button
-                type='submit'
-                className='mt-10  rounded bg-main px-3 py-2 text-white hover:bg-mainHover'
+        <ReactImageUploading
+          allowNonImageType
+          onError={(error) => console.log('upload error', error)}
+          multiple
+          value={images}
+          onChange={onChange}
+          maxNumber={100000}
+          dataURLKey='data_url'
+          acceptType={imageFormats}
+        >
+          {({ onImageUpload, isDragging, dragProps }) => (
+            <form onSubmit={handleRevisionSubmit}>
+              <label
+                htmlFor='details'
+                className='mb-1.5 block text-sm font-semibold'
               >
-                Submit
-              </button>
-            </div>
-          </form>
-        )}
-      </ReactImageUploading>
+                What should we change? <span className='text-red-500'>*</span>
+              </label>
+              <textarea
+                id='details'
+                name='details'
+                rows={6}
+                required
+                className='block w-full rounded-lg border border-shadow p-3 text-sm outline-0 focus:border-main'
+                placeholder='For example: the shadow on photo 3 is too dark, and please keep the original background colour.'
+              />
+
+              <p className='mb-1.5 mt-6 text-sm font-semibold'>
+                Example photos{' '}
+                <span className='font-normal text-gray-500'>(optional)</span>
+              </p>
+              <RevisionImgUploadField
+                uploadEvent={onImageUpload}
+                isDragging={isDragging}
+                dragProps={{ ...dragProps }}
+              />
+
+              {images.length > 0 && (
+                <div className='mt-6'>
+                  <RevisionImageShow
+                    images={images}
+                    imageSource={imageSource}
+                    setImages={setImages}
+                  />
+                </div>
+              )}
+
+              <div className='mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-5'>
+                <p className='text-sm text-gray-500'>
+                  {isUploading
+                    ? 'Uploading your photos...'
+                    : 'Our team will email you when the revision is done.'}
+                </p>
+                <button
+                  type='submit'
+                  disabled={isUploading || !allUploaded}
+                  className='rounded-lg bg-main px-6 py-2.5 text-sm font-semibold text-white hover:bg-mainHover disabled:cursor-not-allowed disabled:bg-gray-300'
+                >
+                  Send revision request
+                </button>
+              </div>
+            </form>
+          )}
+        </ReactImageUploading>
+      </div>
+      <Toaster />
     </div>
   );
 };
