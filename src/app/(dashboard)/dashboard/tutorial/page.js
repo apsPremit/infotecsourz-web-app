@@ -1,102 +1,118 @@
 import config from '@/config';
+import Link from 'next/link';
 import React from 'react';
 
+const steps = [
+  {
+    title: 'Pick a plan',
+    text: 'Choose a package you like, or start the free trial. Then go to the dashboard and press Create new order.',
+  },
+  {
+    title: 'Choose the photo type',
+    text: 'Select Product, Model, Real estate or Car photos, whichever you need edited.',
+  },
+  {
+    title: 'Choose your services',
+    text: 'Pick what you need done to your photos.',
+    tags: [
+      'Resize and cropping',
+      'Background removal',
+      'Color correction',
+      'Blemish and spot removal',
+      'Jewelry retouching',
+      'Accessory addition and more',
+    ],
+  },
+  {
+    title: 'Add your options',
+    text: 'Review your order details and add any extra options or instructions.',
+  },
+  {
+    title: 'Upload your photos',
+    text: 'Add the photos you want edited, or import them from a link.',
+  },
+  {
+    title: 'Select turn around time',
+    text: 'Choose how fast you need your photos back.',
+  },
+  {
+    title: 'Review and place the order',
+    text: 'Check everything, then press Confirm order to send your request.',
+  },
+  {
+    title: 'Follow your order',
+    text: 'You get updates as the Infotecsourz team works on it. Download your photos from the dashboard when it is delivered.',
+  },
+];
+
 const page = () => {
-  const steps = [
-    {
-      id: 1,
-      text: 'Click on the Packages you like or you can select Free Trial. After select the package come to the dashboard and “Create New Order” button on the Dashboard.',
-      child: [],
-    },
-    {
-      id: 2,
-      text: ' On the “Create New Order” page, select either “Product Photo” or “Model Photo” as the type of image you need retouched.',
-      child: [],
-    },
-    {
-      id: 3,
-      text: ' Choose the specific retouching services you require from the available options,select the required services for your image, such as:',
-      child: [
-        ' Resize and Cropping',
-        'Background removal',
-        'Color correction',
-        'Blemish/spot removal',
-        'Blemish/spot removal',
-        'Jewelry retouching/accessory addition and more',
-      ],
-    },
-    {
-      id: 4,
-      text: 'Review your order details and select any additional options or instructions.',
-      child: [],
-    },
-    {
-      id: 5,
-      text: 'Proceed to upload the image file you need edited.',
-      child: [],
-    },
-    {
-      id: 6,
-      text: 'Select turnaround time',
-      child: [],
-    },
-    {
-      id: 7,
-      text: 'Review the order details then click “Place Order” to submit your request.',
-      child: [],
-    },
-    {
-      id: 8,
-      text: 'You will receive updates on the status of your order as it is processed by the Infotecsourz team.',
-      child: [],
-    },
-  ];
-
   return (
-    <div className='min-h-screen px-5'>
-      <div>
-        <h1 className='text-lg md:text-3xl font-bold text-center mt-5'>
-          Use our service seamlessly from your home !
+    <div className='mx-auto max-w-3xl pb-10'>
+      <div className='rounded-xl bg-gradient-to-r from-[#3a14c9] to-[#7551ff] p-6 text-white md:p-8'>
+        <h1 className='text-2xl font-bold md:text-3xl'>
+          How to place an order
         </h1>
-        <p className='text-center my-3'>
-          Here are the steps to place an order on the Infotecsourz Photo
-          Retouching Service
+        <p className='mt-2 text-sm text-white/80'>
+          Eight short steps, from choosing a plan to downloading your photos.
         </p>
-
-        <ol className='list-decimal  md:px-10  space-y-4 mt-10 text-justify'>
-          {steps.map((step) => (
-            <li key={step.id}>
-              {step.text}
-              {step?.child?.length && (
-                <ul className='list-disc  ps-5 mt-3'>
-                  {step?.child.map((item, i) => (
-                    <li key={item + i}>{item}</li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          ))}
-        </ol>
-
-        <div className='flex justify-center my-10'>
-          <iframe
-            width='560'
-            height='315'
-            src={config.tutorial_link}
-            title='YouTube video player'
-            frameBorder='0'
-            allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'
-            referrerPolicy='strict-origin-when-cross-origin'
-            allowFullScreen
-          ></iframe>
-        </div>
-        <p className='text-start'>
-          Let us know if you need any clarification on these steps or have
-          additional questions e-mail us to{' '}
-          <span className='text-main'>contact@infotecsourz.com</span> or contact
-          support.
-        </p>
+        <Link
+          href='/dashboard/new_order'
+          className='mt-5 inline-block rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-main hover:bg-gray-100'
+        >
+          Create new order
+        </Link>
       </div>
+
+      {config.tutorial_link && (
+        <div className='mt-5 overflow-hidden rounded-xl bg-white p-3'>
+          <div className='aspect-video w-full'>
+            <iframe
+              className='h-full w-full rounded-lg'
+              src={config.tutorial_link}
+              title='Tutorial video'
+              frameBorder='0'
+              allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'
+              referrerPolicy='strict-origin-when-cross-origin'
+              allowFullScreen
+            ></iframe>
+          </div>
+        </div>
+      )}
+
+      <ol className='mt-5 grid gap-3'>
+        {steps.map((step, index) => (
+          <li key={step.title} className='flex gap-4 rounded-xl bg-white p-5'>
+            <span className='flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#f1edff] text-sm font-bold text-main'>
+              {index + 1}
+            </span>
+            <div>
+              <h2 className='font-semibold'>{step.title}</h2>
+              <p className='mt-1 text-sm text-gray-600'>{step.text}</p>
+              {step.tags && (
+                <div className='mt-3 flex flex-wrap gap-1.5'>
+                  {step.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className='rounded-full bg-gray-100 px-2.5 py-0.5 text-xs'
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+
+      <p className='mt-6 text-center text-sm text-gray-500'>
+        Questions? Email{' '}
+        <span className='text-main'>contact@infotecsourz.com</span> or{' '}
+        <Link href='/dashboard/support' className='font-semibold text-main'>
+          contact support
+        </Link>
+        .
+      </p>
     </div>
   );
 };

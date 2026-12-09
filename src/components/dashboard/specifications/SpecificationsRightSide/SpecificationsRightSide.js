@@ -1,7 +1,6 @@
 'use client';
 import config from '@/config';
 import { StateContext } from '@/context/StateProvider';
-import styles from '@/app/styles.module.css';
 import axios from 'axios';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
@@ -9,20 +8,20 @@ import React, { useContext, useState } from 'react';
 import toast from 'react-hot-toast';
 import { BsUpload } from 'react-icons/bs';
 import { ImSpinner2 } from 'react-icons/im';
+import styles from '@/app/styles.module.css';
 
 const SpecificationsRightSide = () => {
   const {
     productDetailsDescription,
     orderId,
     hasInstructions,
-    setHasInstructions,
     setProductDetailsDescription,
     instructionSource,
     setInstructionSource,
     returnTime,
   } = useContext(StateContext);
   const [isUploading, setUploading] = useState(false);
-  const [error, setError] = useState('');
+  const [fileNames, setFileNames] = useState([]);
   const router = useRouter();
   const session = useSession();
   const user = session?.data?.user;
@@ -41,19 +40,16 @@ const SpecificationsRightSide = () => {
 
     try {
       const res = await axios.post(
-        `${config.api_base_url}/instructions/upload?orderId=${orderId}&user=${user.userId}`,
+        `${config.api_base_url}/instructions/upload?orderId=${orderId}&user=${user?.userId}`,
         formData,
-        {
-          headers: {
-            Authorization: `Bearer ${user.accessToken}`,
-          },
-        }
+        { headers: { Authorization: `Bearer ${user?.accessToken}` } }
       );
       const result = await res.data;
 
       setUploading(false);
       if (result.success) {
         setInstructionSource(result.data.instruction_source);
+        setFileNames(selectedFileArray.map((file) => file.name));
       }
       toast.success('upload successful');
     } catch (error) {
@@ -67,52 +63,43 @@ const SpecificationsRightSide = () => {
 
   return (
     <div>
-      <div className=''></div>
       {/* text area  */}
       <div className='mt-6 w-full'>
         <label>
-          <span className='mb-4 ml-1 text-sm text-black'>
-            Detail Instruction <span className='text-red-500'>*</span>
+          <span className='mb-2 block text-sm font-semibold text-gray-700'>
+            Detail instructions{' '}
+            <span className='font-normal text-gray-500'>(optional)</span>
           </span>
           <textarea
             defaultValue={productDetailsDescription}
-            name=''
-            id=''
             onBlur={(e) => setProductDetailsDescription(e.target.value)}
-            rows={5}
-            className='w-full border border-shadow px-5 py-3 text-black outline-0 focus:rounded focus:border-main'
+            rows={4}
+            placeholder='For example: keep the shadow soft, remove the background clutter, brighten the colors.'
+            className='w-full rounded-lg border border-gray-300 px-4 py-3 text-sm text-black outline-0 focus:border-main focus:ring-2 focus:ring-[#f1edff]'
           ></textarea>
         </label>
       </div>
 
-      <div className='mt-10'>
-        <h3 className='text-md mb-3 font-bold'>
-          Upload Your special Instruction or sample
-        </h3>
+      <div className='mt-6'>
+        <span className='mb-2 block text-sm font-semibold text-gray-700'>
+          Reference files{' '}
+          <span className='font-normal text-gray-500'>(optional)</span>
+        </span>
         <label
           htmlFor='instructions'
-          className={`flex h-32 w-full cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 ${
-            instructionSource
-              ? 'bg-blue-500 text-white hover:bg-blue-500'
-              : 'bg-gray-50 text-gray-500 hover:bg-gray-100'
-          } `}
+          className='flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#b9a8f7] bg-[#f1edff] px-4 py-5 text-center text-sm'
         >
-          <div className='flex flex-col items-center justify-center px-3 pb-6 pt-5 text-center lg:text-start'>
-            <span className='mb-3 text-2xl'>
+          <span className='mb-2 text-xl text-main'>
+            {isUploading ? (
+              <ImSpinner2 className='animate-spin' />
+            ) : (
               <BsUpload />
-            </span>
-            <p className='text-black mb-2  text-sm'>
-              <span className='font-semibold'>
-                Click to upload special instructions or sample
-              </span>
-            </p>
-            <p className='text-black  text-xs'>SVG, PNG, JPG, GIF or PDF</p>
-            {isUploading && (
-              <div className='flex items-center justify-center text-xl text-main'>
-                <ImSpinner2 className='animate-spin' />
-              </div>
             )}
-          </div>
+          </span>
+          <b>Click to add samples or instructions</b>
+          <small className='mt-0.5 text-xs text-gray-500'>
+            SVG, PNG, JPG, GIF or PDF
+          </small>
           <input
             onChange={handleInstructionUpload}
             id='instructions'
@@ -123,19 +110,37 @@ const SpecificationsRightSide = () => {
             className='hidden disabled:cursor-not-allowed'
           />
         </label>
+        {instructionSource && (
+          <div className='mt-2 flex flex-wrap gap-2'>
+            {(fileNames.length ? fileNames : ['Files added']).map((name) => (
+              <span
+                key={name}
+                className='rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-600'
+              >
+                ✓ {name}
+              </span>
+            ))}
+          </div>
+        )}
       </div>
+
       {/* btn proceed  */}
-      <div className='mt-5 flex justify-end gap-5'>
-        <button onClick={() => router.back()} className={styles.btn_shadow}>
-          Back
-        </button>
-        <button
-          disabled={!returnTime}
-          onClick={handleProceed}
-          className='flex rounded bg-main px-3.5 py-2 text-white hover:bg-mainHover disabled:cursor-not-allowed disabled:bg-mainHover'
-        >
-          Proceed
-        </button>
+      <div className='mt-6 flex items-center justify-between gap-4 border-t border-shadow pt-4'>
+        <p className='text-sm text-gray-500'>
+          {returnTime ? '' : 'Choose a turn around time to continue'}
+        </p>
+        <div className='flex gap-3'>
+          <button onClick={() => router.back()} className={styles.btn_shadow}>
+            Back
+          </button>
+          <button
+            disabled={!returnTime}
+            onClick={handleProceed}
+            className='flex rounded-lg bg-main px-5 py-2 font-semibold text-white hover:bg-mainHover disabled:cursor-not-allowed disabled:bg-gray-300'
+          >
+            Continue to review
+          </button>
+        </div>
       </div>
     </div>
   );

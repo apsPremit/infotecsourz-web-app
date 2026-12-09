@@ -6,7 +6,7 @@ export const metadata = {
 };
 const page = () => {
   return (
-    <div className='flex h-screen items-center justify-center bg-dashboard_background '>
+    <div className='flex min-h-screen items-center justify-center bg-dashboard_background px-4 py-10'>
       <SuccessOrder />
     </div>
   );

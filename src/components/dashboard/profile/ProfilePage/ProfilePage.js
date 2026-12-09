@@ -1,35 +1,44 @@
 'use client';
 import Image from 'next/image';
 import Link from 'next/link';
-import React, { useContext, useState } from 'react';
-import { IoLocationOutline } from 'react-icons/io5';
-import defaultProfileImage from '../../../../../public/images/others/profile.png';
-import { StateContext } from '@/context/StateProvider';
+import moment from 'moment';
+import React, { useState } from 'react';
 import { signOut, useSession } from 'next-auth/react';
-import { useAuth } from '@/context/AuthProvider';
-import { useSelector } from 'react-redux';
 import Modal from '@/components/ui/Modal';
+import UncancelModal from '@/components/ui/UncancelModal';
 import { useDeleteUserMutation } from '@/redux/services/userApi';
 import toast, { Toaster } from 'react-hot-toast';
-import UncancelModal from '@/components/ui/UncancelModal';
 import { ImSpinner3 } from 'react-icons/im';
+import { useSelector } from 'react-redux';
+import defaultProfileImage from '../../../../../public/images/others/profile.png';
+import { useAuth } from '@/context/AuthProvider';
+import { useGetOrdersQuery } from '@/redux/services/orderApi';
+
+const Stat = ({ label, value }) => (
+  <div className='rounded-xl border border-shadow bg-white p-5'>
+    <p className='text-sm text-gray-500'>{label}</p>
+    <p className='mt-1 text-3xl font-bold'>{value}</p>
+  </div>
+);
+
+const Row = ({ label, value }) => (
+  <div className='grid grid-cols-[130px_1fr] gap-3 border-b border-gray-100 py-3 text-sm last:border-0'>
+    <dt className='text-gray-500'>{label}</dt>
+    <dd className='font-medium'>{value || '-'}</dd>
+  </div>
+);
 
 const ProfilePage = () => {
   const { userData } = useAuth();
+  const session = useSession();
+  const userId = session?.data?.user?.userId;
   const [isOpen, setOpen] = useState(false);
   const [openUncancel, setOpenUncancel] = useState(false);
   const [deleteAccount] = useDeleteUserMutation();
-  const session = useSession();
-  const user = session?.data?.user;
-  const img = useSelector((state) => state.profileImage?.img);
-  const { name, email, phone, country, company } = userData || {};
-  const imgSrc = img
-    ? `${img}?t=${new Date().getTime()}`
-    : userData?.photo || defaultProfileImage;
 
   const handleAccountDelete = async () => {
     try {
-      await deleteAccount(user?.userId).unwrap();
+      await deleteAccount(userId).unwrap();
       setOpen(false);
       setOpenUncancel(true);
       setTimeout(() => {
@@ -40,41 +49,146 @@ const ProfilePage = () => {
       toast.error(error?.data?.message || 'something went wrong');
     }
   };
+  const { data } = useGetOrdersQuery(userId, { skip: !userId });
+  const orders = data?.data || [];
+
+  const img = useSelector((state) => state.profileImage?.img);
+  const imgSrc = img
+    ? `${img}?t=${new Date().getTime()}`
+    : userData?.photo || defaultProfileImage;
+  const { name, email, country, phone, createdAt, subscription } =
+    userData || {};
+
+  const photosEdited = orders
+    .filter((order) => order.status === 'delivered')
+    .reduce((sum, order) => sum + (Number(order.photo_quantity) || 0), 0);
+  const revisions = orders.filter(
+    (order) => order.status === 'in-revision'
+  ).length;
+
+  const remaining = Number(subscription?.remaining_credit ?? 0);
+  const total = Number(subscription?.total_credit ?? 0);
+  const percent =
+    total > 0 ? Math.max(0, Math.min(100, (remaining / total) * 100)) : 0;
 
   return (
-    <div className='lg:px-10 '>
-      <div className='mb-5 space-x-5 rounded bg-white p-5 md:flex '>
-        <Image
-          src={imgSrc}
-          height={150}
-          width={150}
-          alt='profile photo'
-          className='mb-3 h-[250px] w-full   rounded  border md:w-auto lg:h-[150px]'
-          style={{ maxWidth: '150px', objectFit: 'fill' }}
-        />
-        <div className=''>
-          <h3 className='mb-1 text-3xl'>{name}</h3>
-          <p className='mb-1 ml-1 font-bold text-main'>{email}</p>
-          {country && (
-            <div className='mb-3 flex items-center'>
-              <span className='mr-2 font-bold text-main'>
-                <IoLocationOutline size={20} />
-              </span>
-              <p>{country}</p>
+    <div className='lg:px-10'>
+      <div className='overflow-hidden rounded-xl border border-shadow bg-white'>
+        <div className='h-24 bg-gradient-to-r from-[#0E1A45] via-[#4A01A9] to-[#7a4dff]' />
+        <div className='flex flex-wrap items-end gap-5 px-6 pb-6'>
+          <Image
+            src={imgSrc}
+            height={96}
+            width={96}
+            alt='profile photo'
+            className='-mt-10 h-24 w-24 rounded-full border-4 border-white bg-white object-cover'
+          />
+          <div className='min-w-0 flex-1'>
+            <h3 className='text-2xl font-bold'>{name}</h3>
+            <p className='text-sm text-gray-500'>{email}</p>
+            <div className='mt-2 flex flex-wrap gap-2'>
+              {subscription?.plan_name && (
+                <span className='rounded-full bg-[#f1edff] px-3 py-0.5 text-xs font-semibold capitalize text-main'>
+                  {subscription.plan_name}
+                </span>
+              )}
+              {createdAt && (
+                <span className='rounded-full bg-gray-100 px-3 py-0.5 text-xs font-semibold text-gray-600'>
+                  Member since {moment(createdAt).format('MMM YYYY')}
+                </span>
+              )}
             </div>
-          )}
+          </div>
+          <Link
+            href='/dashboard/profile/edit'
+            className='rounded-lg bg-main px-4 py-2 text-sm font-semibold text-white hover:bg-mainHover'
+          >
+            Edit profile
+          </Link>
+        </div>
+      </div>
 
-          <div>
-            <Link href='/dashboard/profile/edit'>
-              <button className='rounded border border-shadow px-3 py-1.5'>
-                Edit Profile
-              </button>
+      <div className='mt-5 grid grid-cols-2 gap-5 lg:grid-cols-4'>
+        <Stat label='Orders placed' value={orders.length} />
+        <Stat label='Photos edited' value={photosEdited} />
+        <Stat
+          label='Credits left'
+          value={subscription ? remaining || 'Unlimited' : 0}
+        />
+        <Stat label='Revisions' value={revisions} />
+      </div>
+
+      <div className='mt-5 grid grid-cols-1 gap-5 lg:grid-cols-[1.4fr_1fr]'>
+        <div className='rounded-xl border border-shadow bg-white p-6'>
+          <div className='flex items-center justify-between'>
+            <h3 className='font-semibold'>Contact information</h3>
+            <Link
+              href='/dashboard/profile/edit'
+              className='text-sm font-semibold text-main'
+            >
+              Edit
+            </Link>
+          </div>
+          <dl className='mt-2'>
+            <Row label='Name' value={name} />
+            <Row label='Email address' value={email} />
+            <Row label='Country' value={country} />
+            <Row label='Phone' value={phone} />
+          </dl>
+        </div>
+
+        <div className='grid content-start gap-5'>
+          <div className='rounded-xl border border-shadow bg-white p-6'>
+            <h3 className='font-semibold'>Your plan</h3>
+            <p className='mt-2 text-xl font-bold capitalize'>
+              {subscription?.plan_name || 'No plan yet'}
+            </p>
+            {subscription?.plan_name && (
+              <>
+                <p className='text-sm text-gray-500'>
+                  {total > 0
+                    ? `${remaining} of ${total} credits left`
+                    : 'Unlimited credits'}
+                </p>
+                {total > 0 && (
+                  <div className='my-3 h-2 overflow-hidden rounded-full bg-gray-200'>
+                    <div
+                      className='h-full rounded-full bg-main'
+                      style={{ width: `${percent}%` }}
+                    />
+                  </div>
+                )}
+              </>
+            )}
+            <Link
+              href='/dashboard/pricing'
+              className='mt-3 block rounded-lg bg-main px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-mainHover'
+            >
+              {subscription?.plan_name ? 'Upgrade plan' : 'Choose a plan'}
+            </Link>
+            <Link
+              href='/dashboard/my-billing'
+              className='mt-2 block rounded-lg border border-shadow px-4 py-2.5 text-center text-sm font-semibold hover:bg-gray-50'
+            >
+              View billing
+            </Link>
+          </div>
+          <div className='rounded-xl border border-shadow bg-white p-6'>
+            <h3 className='font-semibold'>Need help?</h3>
+            <p className='mb-3 mt-1 text-sm text-gray-500'>
+              Questions about your account or orders?
+            </p>
+            <Link
+              href='/dashboard/support'
+              className='block rounded-lg border border-shadow px-4 py-2.5 text-center text-sm font-semibold hover:bg-gray-50'
+            >
+              Contact support
             </Link>
           </div>
         </div>
       </div>
 
-      {/* basic informatin  */}
+      {/* delete account */}
       <div className='mb-5 rounded bg-white p-5'>
         <h3 className='mb-5  text-xl'>Contact Information</h3>
 
@@ -97,7 +211,7 @@ const ProfilePage = () => {
         </div>
       </div>
       {/* basic informatin  */}
-      <div className='mb-5 rounded bg-white p-5 border-red-500 border shadow'>
+      <div className='mt-5 rounded-xl border border-red-300 bg-white p-6'>
         <h3 className='mb-3  text-xl font-bold'>Delete Account</h3>
         <p>
           You are about to permanently delete your account from the Infotecsourz

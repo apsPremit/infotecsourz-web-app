@@ -1,22 +1,22 @@
 import React, { useContext } from 'react';
 import Image from 'next/image';
 import { ImSpinner10 } from 'react-icons/im';
-import { FaRegTrashAlt } from 'react-icons/fa';
+import { FaRegEdit, FaRegTrashAlt } from 'react-icons/fa';
 import { FaCheck } from 'react-icons/fa6';
-import { StateContext } from '../../../../context/StateProvider';
+import { StateContext } from '@/context/StateProvider';
 import { useDeleteSingleImageMutation } from '@/redux/services/imageApi';
 
-const ShowImages = () => {
+const ShowImages = ({ onRetry }) => {
   const [deleteImage] = useDeleteSingleImageMutation();
-  const {
-    uploadedImageCount,
-    setUploadedImageCount,
-    images,
-    setImages,
-    imageSource,
-  } = useContext(StateContext);
+  const { uploadedImageCount, images, setImages, imageSource } =
+    useContext(StateContext);
   const isUploaded = uploadedImageCount > 0;
   const allUploaded = images.every((img) => img.isUploaded === true);
+  // a photo that failed to upload is not in the bucket, so just drop it here
+  const handleRemoveFailed = (index) => {
+    setImages(images.filter((_, i) => i !== index));
+  };
+
   const handleDeleteImage = async (index) => {
     const removedImage = images[index];
 
@@ -49,22 +49,30 @@ const ShowImages = () => {
 
   return (
     <div>
-      <div className='flex justify-between '>
-        <h3 className='font-bold text-lg'>Uploaded Files</h3>
-        <div className='flex space-x-5 items-center'>
-          <p>{images.length} Photos</p>
-        </div>
+      <div className='flex items-center justify-between'>
+        <h3 className='font-semibold'>Added photos</h3>
+        <p className='text-sm text-gray-500'>
+          {images.length} {images.length === 1 ? 'photo' : 'photos'}
+        </p>
       </div>
-      <hr className='  bg-shadow my-3' />
-      <div className='grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5'>
+      <hr className='my-3 border-shadow' />
+      {images.length === 0 && (
+        <p className='py-6 text-center text-sm text-gray-500'>
+          No photos yet. They will appear here.
+        </p>
+      )}
+      <div className='grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4'>
         {images.length > 0 &&
           images.map((image, index) => (
-            <div className='relative border border-shadow rounded' key={index}>
+            <div
+              className='relative overflow-hidden rounded-xl border border-shadow'
+              key={index}
+            >
               <Image
                 src={image['data_url']}
                 width={300}
                 height={180}
-                alt={index}
+                alt={`uploaded image ${index}`}
                 className='max-h-44 w-full '
                 style={{ objectFit: 'fill', height: '100%' }}
               />
@@ -79,7 +87,32 @@ const ShowImages = () => {
                   </span>
                 </div>
               )}
-              <p className='absolute top-3 left-2 text-xs text-ellipsis bg-white px-1.5 rounded bg-opacity-25'>
+              {image?.failed && (
+                <div
+                  role='alert'
+                  className='absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-red-900/85 p-2 text-center text-white'
+                >
+                  <p className='text-xs font-semibold'>Upload failed</p>
+                  <p className='text-[11px] leading-4'>{image.errorMessage}</p>
+                  <div className='flex gap-2'>
+                    <button
+                      type='button'
+                      onClick={() => onRetry && onRetry(image)}
+                      className='rounded bg-white px-2 py-1 text-xs font-semibold text-red-700'
+                    >
+                      Retry
+                    </button>
+                    <button
+                      type='button'
+                      onClick={() => handleRemoveFailed(index)}
+                      className='rounded border border-white px-2 py-1 text-xs'
+                    >
+                      Remove
+                    </button>
+                  </div>
+                </div>
+              )}
+              <p className='absolute top-1 left-2 text-xs text-ellipsis bg-white px-1.5 rounded bg-opacity-25'>
                 {image.file.name.length > 25
                   ? image.file.name.substring(0, 25) + '...'
                   : image.file.name}

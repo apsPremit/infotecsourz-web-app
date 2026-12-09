@@ -33,9 +33,12 @@ const Pricing = async () => {
   const plans = await fetchPlans(session?.user?.accessToken);
   return (
     <div>
-      <h1 className='mb-10 mt-5 text-center text-3xl font-bold'>
-        Our exclusive subscription packages only made for you
-      </h1>
+      <div className='mb-8 mt-5 text-center'>
+        <h1 className='text-3xl font-bold'>Choose your plan</h1>
+        <p className='mt-2 text-sm text-gray-500'>
+          Pick the plan that fits your photos. You can change it any time.
+        </p>
+      </div>
       {/* <h1>{error.message}</h1> */}
       <PricingPage plans={plans} />
     </div>

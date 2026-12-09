@@ -11,9 +11,9 @@ const SuccessButton = () => {
   return (
     <button
       onClick={handleGoToDashboard}
-      className='my-5 rounded bg-main px-3 py-2.5 text-white hover:bg-mainHover'
+      className='rounded-lg border border-shadow px-4 py-2.5 text-sm font-semibold hover:bg-gray-50'
     >
-      Go to Dashboard
+      Go to dashboard
     </button>
   );
 };

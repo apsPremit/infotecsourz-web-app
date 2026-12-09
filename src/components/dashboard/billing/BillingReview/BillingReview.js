@@ -1,0 +1,169 @@
+'use client';
+import React, { useContext } from 'react';
+import { useRouter } from 'next/navigation';
+import { StateContext } from '@/context/StateProvider';
+import {
+  PHOTO_TYPE_LABELS,
+  BACKGROUND_LABELS,
+  PLATFORM_LABELS,
+} from '@/utils/functions/orderLabels';
+import { serviceLabel } from '@/utils/functions/serviceLabels';
+
+const asList = (value) =>
+  Array.isArray(value)
+    ? value
+    : Object.keys(value || {}).filter((key) => value[key]);
+
+const Row = ({ label, value }) => (
+  <div className='flex items-start justify-between gap-4 border-t border-gray-100 px-4 py-2.5 text-sm first:border-0'>
+    <dt className='shrink-0 text-gray-500'>{label}</dt>
+    <dd className='text-right font-semibold'>{value || '-'}</dd>
+  </div>
+);
+
+// Everything the customer chose, grouped. Edit takes them back to that step.
+const BillingReview = () => {
+  const router = useRouter();
+  const {
+    setCurrentSlide,
+    photoType,
+    orderName,
+    photoRequirements,
+    openOptions,
+    returnTime,
+    uploadedImageCount,
+    imageQuantityFromUrl,
+    images,
+    instructionSource,
+    productDetailsDescription,
+  } = useContext(StateContext);
+
+  const { formats, platforms, background_color, alignments, additional } =
+    photoRequirements || {};
+  const totalPhotos =
+    uploadedImageCount < 1 ? imageQuantityFromUrl : images?.length;
+
+  const margin = openOptions?.isOpenCustomMargin
+    ? 'custom margins'
+    : alignments?.marginOverall
+      ? `${alignments.marginOverall}% margin`
+      : '';
+  const crop = openOptions?.isOriginalAspect
+    ? 'Original'
+    : [alignments?.ratio && alignments.ratio.replace('/', ':'), margin]
+        .filter(Boolean)
+        .join(' · ');
+
+  const goToStep = (step) => {
+    setCurrentSlide(step);
+    router.push('/dashboard/new_order');
+  };
+
+  const groups = [
+    {
+      title: 'Order',
+      step: 1,
+      rows: [
+        ['Name', orderName],
+        ['Photo type', PHOTO_TYPE_LABELS[photoType] || photoType],
+        ['Photos', totalPhotos],
+      ],
+    },
+    {
+      title: 'Output',
+      step: 3,
+      rows: [
+        [
+          'Format',
+          asList(formats)
+            .map((key) => key.toUpperCase())
+            .join(', '),
+        ],
+        ['Background', BACKGROUND_LABELS[background_color] || background_color],
+        [
+          'Sells on',
+          asList(platforms)
+            .map((key) => PLATFORM_LABELS[key] || key)
+            .join(', '),
+        ],
+        ['Crop', crop],
+      ],
+    },
+    {
+      title: 'Services',
+      step: 7,
+      rows: [
+        [
+          'Final touch',
+          asList(additional).length
+            ? asList(additional).map(serviceLabel).join(', ')
+            : 'None selected',
+        ],
+      ],
+    },
+  ];
+
+  return (
+    <div className='rounded-xl bg-white p-6'>
+      <p className='text-xs font-semibold uppercase tracking-wider text-main'>
+        Last check
+      </p>
+      <h3 className='mb-1 mt-1 text-2xl font-bold'>Review your order</h3>
+      <p className='text-sm text-gray-500'>
+        Check everything below. Use Edit to change a choice.
+      </p>
+
+      {groups.map((group) => (
+        <div
+          key={group.title}
+          className='mt-4 overflow-hidden rounded-xl border border-shadow'
+        >
+          <div className='flex items-center justify-between bg-gray-50 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-gray-500'>
+            {group.title}
+            <button
+              type='button'
+              onClick={() => goToStep(group.step)}
+              className='text-sm font-semibold normal-case tracking-normal text-main'
+            >
+              Edit
+            </button>
+          </div>
+          <dl>
+            {group.rows.map(([label, value]) => (
+              <Row key={label} label={label} value={value} />
+            ))}
+          </dl>
+        </div>
+      ))}
+
+      <div className='mt-4 overflow-hidden rounded-xl border border-shadow'>
+        <div className='flex items-center justify-between bg-gray-50 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-gray-500'>
+          Delivery & notes
+          <button
+            type='button'
+            onClick={() => router.push('/dashboard/specifications')}
+            className='text-sm font-semibold normal-case tracking-normal text-main'
+          >
+            Edit
+          </button>
+        </div>
+        <dl>
+          <Row
+            label='Turn around'
+            value={returnTime ? `${returnTime} hours` : ''}
+          />
+          <Row
+            label='Instructions'
+            value={
+              productDetailsDescription || instructionSource
+                ? `Added${instructionSource ? ' · files attached' : ''}`
+                : 'None'
+            }
+          />
+        </dl>
+      </div>
+    </div>
+  );
+};
+
+export default BillingReview;
