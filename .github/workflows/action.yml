@@ -1,0 +1,129 @@
+name: CI/CD
+
+# Pull requests to main: check the code.
+# Pushes to main:        check the code, then deploy it to the server.
+#
+# Repository secrets needed:
+#   SERVER_HOST, SERVER_USER, SERVER_SSH_KEY  - to reach the server
+#   one secret per environment variable the app needs - they all go into .env
+#   on the server (see "Create .env from secrets").
+# Deploy settings (nginx file, ports, health path) live in
+# .github/scripts/deploy.sh.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # Where the code is uploaded on the server.
+  DEPLOY_DIR: /var/www/infotecsourz/infotecsourz-web-app
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # 1. Check the code
+  # ---------------------------------------------------------------------------
+  verify:
+    name: Verify code
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20 # same major version as the Dockerfile
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+        env:
+          HUSKY: 0 # git hooks are not needed in CI
+
+      - name: Lint
+        run: npm run lint
+
+      # Same .env as the deploy job builds, so compose and the build are
+      # checked with the real variables. Nothing is printed: no values, and
+      # --quiet stops compose from echoing the resolved config.
+      - name: Create .env from secrets
+        env:
+          SECRETS: ${{ toJSON(secrets) }}
+        run: |
+          umask 077
+          echo "$SECRETS" | jq -r --arg q "'" '
+            to_entries[]
+            | select(.key | IN("SERVER_HOST", "SERVER_USER", "SERVER_SSH_KEY", "github_token") | not)
+            | "\(.key)=\($q)\(.value)\($q)"
+          ' > .env
+
+      - name: Check docker-compose.yml
+        run: docker compose config --quiet
+
+      # next build reads .env, so NEXT_PUBLIC_* values come from the secrets.
+      - name: Build
+        run: npm run build
+
+      - name: Check deploy script
+        run: bash -n .github/scripts/deploy.sh
+
+      - name: Remove .env
+        if: always()
+        run: rm -f .env
+
+  # ---------------------------------------------------------------------------
+  # 2. Deploy (only for pushes to main, and only if step 1 passed)
+  # ---------------------------------------------------------------------------
+  deploy:
+    name: Deploy to server
+    needs: verify
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: deploy-${{ github.repository }} # never run two deploys at the same time
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up SSH
+        env:
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          SERVER_USER: ${{ secrets.SERVER_USER }}
+          SERVER_SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SERVER_SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan "$SERVER_HOST" >> ~/.ssh/known_hosts
+          printf 'Host server\n  HostName %s\n  User %s\n  IdentityFile ~/.ssh/deploy_key\n'             "$SERVER_HOST" "$SERVER_USER" > ~/.ssh/config
+
+      # Every repository secret becomes a line in .env, except the three used
+      # to reach the server. To add a variable, just create a repository secret.
+      - name: Create .env from secrets
+        env:
+          SECRETS: ${{ toJSON(secrets) }}
+        run: |
+          umask 077
+          # Values are wrapped in single quotes ($q) so $, # and spaces stay literal.
+          echo "$SECRETS" | jq -r --arg q "'" '
+            to_entries[]
+            | select(.key | IN("SERVER_HOST", "SERVER_USER", "SERVER_SSH_KEY", "github_token") | not)
+            | "\(.key)=\($q)\(.value)\($q)"
+          ' > .env
+          echo "Created .env with: $(cut -d= -f1 .env | tr '\n' ' ')"
+
+      - name: Upload code and .env
+        run: |
+          ssh server "mkdir -p '$DEPLOY_DIR'"
+          rsync -az --delete             --exclude .git --exclude node_modules --exclude .next             ./ "server:$DEPLOY_DIR/"
+
+      - name: Deploy (blue/green)
+        run: ssh server "cd '$DEPLOY_DIR' && bash .github/scripts/deploy.sh"
+
+      - name: Remove SSH key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key .env

@@ -1,0 +1,39 @@
+# Dependencies & build output
+node_modules
+.next
+out
+build
+coverage
+
+# Environment files (secrets are injected at runtime / via build args)
+.env
+.env*
+
+# Git & tooling
+.git
+.gitignore
+.husky
+.vscode
+.idea
+*.md
+.prettierrc
+.prettierignore
+commitlint.config.js
+
+# Docker
+Dockerfile
+docker-compose*.yml
+compose*.yml
+.dockerignore
+
+# Logs & misc
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+*.pem
+*.tsbuildinfo
+.vercel
+
+# CI/CD (not needed inside the image)
+.github
