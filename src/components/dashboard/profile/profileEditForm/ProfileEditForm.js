@@ -1,42 +1,47 @@
 'use client';
-import React, { useContext, useEffect, useState } from 'react';
 import { AiOutlineCamera } from 'react-icons/ai';
 import Image from 'next/image';
+import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import defaultProfileImage from '../../../../../public/images/others/profile.png';
 import toast, { Toaster } from 'react-hot-toast';
-import PasswordChangeForm from '../PasswordChangeForm/PasswordChangeForm';
 import {
   useUpdateProfileImageMutation,
   useUpdateProfileMutation,
 } from '@/redux/services/userApi';
 import { useAuth } from '@/context/AuthProvider';
-import { useRouter } from 'next/navigation';
 import { useDispatch, useSelector } from 'react-redux';
 import { setProfileImage } from '@/redux/features/profileImageSlice';
-import Loader from '@/components/shared/Loader/Loader';
 import { ImSpinner3 } from 'react-icons/im';
+import PasswordChangeForm from '../PasswordChangeForm/PasswordChangeForm';
+
+const inputClass =
+  'w-full rounded-lg border border-shadow px-3 py-2.5 text-sm outline-0 focus:border-main disabled:bg-gray-50 disabled:text-gray-500';
+
+const Field = ({ label, hint, children }) => (
+  <label className='block'>
+    <span className='mb-1.5 block text-sm font-semibold'>{label}</span>
+    {children}
+    {hint && <span className='mt-1 block text-xs text-gray-500'>{hint}</span>}
+  </label>
+);
 
 const ProfileEditForm = () => {
   const { userData } = useAuth();
   const img = useSelector((state) => state.profileImage?.img);
   const dispatch = useDispatch();
   const [updateProfileImage, { isLoading }] = useUpdateProfileImageMutation();
-  const [updateProfile] = useUpdateProfileMutation();
+  const [updateProfile, { isLoading: isSaving }] = useUpdateProfileMutation();
 
   const { name, email, country, phone } = userData || {};
   const imgSrc = img
     ? `${img}?t=${new Date().getTime()}`
     : userData?.photo || defaultProfileImage;
-  const {
-    register,
-    handleSubmit,
-    watch,
-    formState: { errors },
-  } = useForm();
+  const { register, handleSubmit } = useForm();
 
   const updateProfilePhoto = async (e) => {
     const file = e.target.files[0];
+    if (!file) return;
     const formData = new FormData();
     formData.append('profile-image', file);
 
@@ -50,6 +55,7 @@ const ProfileEditForm = () => {
       toast.success('profile image updated');
     } catch (error) {
       console.log(error);
+      toast.error('Could not upload the photo');
     }
   };
 
@@ -70,112 +76,116 @@ const ProfileEditForm = () => {
   };
 
   return (
-    <div>
-      <div className='rounded bg-white p-5 '>
-        <h3 className='mb-5  text-xl'>Basic Information</h3>
+    <div className='mx-auto max-w-3xl'>
+      <Link
+        href='/dashboard/profile'
+        className='text-sm font-semibold text-main hover:underline'
+      >
+        ← Back to profile
+      </Link>
 
-        <div className='my-5  flex justify-center '>
-          <div className='relative overflow-hidden'>
-            <label
-              htmlFor='changeProfileImage'
-              className='w-full cursor-pointer bg-red-300 relative'
-            >
-              <Image
-                src={imgSrc}
-                height={200}
-                width={200}
-                alt='profile photo'
-                className='rounded-2xl border'
-                style={{ height: '200px' }}
-              />
-
-              <input
-                disabled={isLoading}
-                onChange={updateProfilePhoto}
-                name='photo'
-                id='changeProfileImage'
-                type='file'
-                className='hidden'
-              />
-
-              <div className='absolute  top-1/2 h-1/2 w-[200px] rounded-2xl bg-[#8a7474] text-center text-white'>
-                <span className='flex justify-center py-1 text-center text-2xl'>
-                  {isLoading ? (
-                    <ImSpinner3 className='animate-spin' />
-                  ) : (
-                    <AiOutlineCamera className='' />
-                  )}
-                </span>
-                <p className='px-3 text-center text-sm'>
-                  Upload a new Profile Picture
-                </p>
-              </div>
-            </label>
+      <div className='mt-3 overflow-hidden rounded-xl bg-white'>
+        <div className='h-24 bg-gradient-to-r from-[#1a1060] via-[#4318E3] to-[#7551ff]' />
+        <div className='flex flex-wrap items-end gap-4 px-6 pb-6'>
+          <label
+            htmlFor='changeProfileImage'
+            className='relative -mt-12 block h-24 w-24 shrink-0 cursor-pointer overflow-hidden rounded-full border-4 border-white bg-gray-100'
+          >
+            <Image
+              src={imgSrc}
+              height={96}
+              width={96}
+              alt='profile photo'
+              className='h-full w-full object-cover'
+            />
+            <span className='absolute inset-x-0 bottom-0 flex justify-center bg-black/50 py-1 text-lg text-white'>
+              {isLoading ? (
+                <ImSpinner3 className='animate-spin' />
+              ) : (
+                <AiOutlineCamera />
+              )}
+            </span>
+            <input
+              disabled={isLoading}
+              onChange={updateProfilePhoto}
+              id='changeProfileImage'
+              type='file'
+              accept='image/*'
+              className='hidden'
+            />
+          </label>
+          <div>
+            <h1 className='text-xl font-bold'>Edit profile</h1>
+            <p className='text-sm text-gray-500'>
+              Click your photo to change it.
+            </p>
           </div>
         </div>
       </div>
 
-      {/* update  information  */}
-      <form action='' onSubmit={handleSubmit(onSubmit)}>
-        <div className='mb-5 rounded bg-white p-5'>
-          <h3 className='mb-5  text-xl'>Contact Information</h3>
-          <div className='my-3 justify-between lg:flex '>
-            <p className='text-main'>Name</p>
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        className='mt-5 rounded-xl bg-white p-6'
+      >
+        <h2 className='mb-4 text-lg font-bold'>Contact information</h2>
+        <div className='grid gap-4 md:grid-cols-2'>
+          <Field label='Full name'>
             <input
               defaultValue={name}
               {...register('name')}
-              name='name'
               type='text'
-              className='w-full rounded border border-shadow px-3 py-1.5 outline-0 focus:border-main lg:w-auto'
+              className={inputClass}
             />
-          </div>
-
-          <div className='my-3 justify-between lg:flex '>
-            <p className='text-main'>Email Address</p>
+          </Field>
+          <Field label='Email address' hint='Your email cannot be changed.'>
             <input
               readOnly
               disabled
               defaultValue={email}
               {...register('email')}
-              name='email'
               type='email'
-              className='w-full rounded border border-shadow px-3 py-1.5 outline-0 focus:border-main lg:w-auto'
+              className={inputClass}
             />
-          </div>
-
-          <div className='my-3 justify-between lg:flex '>
-            <p className='text-main'>Country</p>
+          </Field>
+          <Field label='Country'>
             <input
               defaultValue={country}
               {...register('country')}
-              name='country'
               type='text'
-              className='w-full rounded border border-shadow px-3 py-1.5 outline-0 focus:border-main lg:w-auto'
+              className={inputClass}
             />
-          </div>
-
-          <div className='my-3 justify-between lg:flex '>
-            <p className='text-main'>Phone</p>
+          </Field>
+          <Field label='Phone'>
             <input
               defaultValue={phone}
               {...register('phone')}
-              name='phone'
               type='text'
-              className='w-full rounded border border-shadow px-3 py-1.5 outline-0 focus:border-main lg:w-auto'
+              className={inputClass}
             />
-          </div>
+          </Field>
+        </div>
 
-          <div className='mt-10 justify-center lg:flex'>
-            <button
-              type='submit'
-              className='rounded bg-main px-3 py-1.5 text-white'
-            >
-              Update
-            </button>
-          </div>
+        <div className='mt-6 flex justify-end gap-3 border-t border-gray-100 pt-5'>
+          <Link
+            href='/dashboard/profile'
+            className='rounded-lg border border-shadow px-5 py-2.5 text-sm font-semibold hover:bg-gray-50'
+          >
+            Cancel
+          </Link>
+          <button
+            type='submit'
+            disabled={isSaving}
+            className='rounded-lg bg-main px-6 py-2.5 text-sm font-semibold text-white hover:bg-mainHover disabled:bg-gray-300'
+          >
+            {isSaving ? 'Saving...' : 'Save changes'}
+          </button>
         </div>
       </form>
-      <PasswordChangeForm />
+
+      <div className='mt-5'>
+        <PasswordChangeForm />
+      </div>
+
       <Toaster />
     </div>
   );

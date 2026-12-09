@@ -1,5 +1,5 @@
 'use client';
-import styles from '@/app/styles.module.css';
+import BillingReview from '../BillingReview/BillingReview';
 import React, { useContext, useState } from 'react';
 import { StateContext } from '../../../../context/StateProvider';
 import PaypalCheckoutButtons from '../PaypalCheckoutButtons/PaypalCheckoutButtons';
@@ -77,48 +77,6 @@ const BillingPage = () => {
     discount_rate: discountRate,
   };
 
-  let billPropertiesForPayAsGo = [
-    { title: 'Total Photos', value: totalPhotos },
-    { title: 'Order Name', value: orderName },
-    {
-      title: 'Plan',
-      value: userData?.subscription?.plan_name || plan_name,
-    },
-    {
-      title: 'Price per product',
-      value: '$' + parseFloat(perPhotoCost).toFixed(2),
-    },
-    { title: 'Turn Around Time', value: returnTime + ' Hours' },
-    { title: 'subtotal', value: '$' + parseFloat(subTotal).toFixed(2) },
-    { title: 'Tax', value: '$' + parseFloat(taxTotal).toFixed(2) },
-    {
-      title: 'Discount',
-      value: `${orderDetails?.discount_rate}%`,
-    },
-    {
-      title: 'Grand Total',
-      value: '$' + parseFloat(orderDetails?.grand_total).toFixed(2),
-    },
-  ];
-
-  let billPropertiesForCreditOrder = [
-    { title: 'Order Name', value: orderName },
-    { title: 'Total Photos', value: totalPhotos },
-    { title: 'Photo Type', value: photoType },
-    { title: 'Turn Around Time', value: returnTime + ' Hours' },
-    {
-      title: 'Plan',
-      value: userData?.subscription?.plan_name || plan_name,
-    },
-
-    { title: 'Remaining Credit', value: remaining_credit - totalPhotos },
-  ];
-
-  const billProperties =
-    userData?.subscription?.plan_type === 'pay-as-go'
-      ? billPropertiesForPayAsGo
-      : billPropertiesForCreditOrder;
-
   const handleApplyCoupon = async () => {
     try {
       const response = await applyCoupon({ code: coupon, grandTotal }).unwrap();
@@ -134,169 +92,156 @@ const BillingPage = () => {
     }
   };
 
+  const isPayAsGo = userData?.subscription?.plan_type === 'pay-as-go';
+  const Row = ({ label, value }) => (
+    <div className='flex justify-between py-2 text-sm'>
+      <dt className='text-gray-500'>{label}</dt>
+      <dd className='font-semibold'>{value}</dd>
+    </div>
+  );
+
   return (
-    <div className='bg-white rounded p-5 '>
-      {/* properties  */}
-      <div
-        className={`${
-          userData?.subscription?.plan_type !== 'pay-as-go'
-            ? 'w-full lg:w-1/2 mx-auto '
-            : 'grid grid-cols-1 lg:grid-cols-2 gap-5 '
-        } `}
-      >
-        <div className='border p-5 rounded-md shadow-md'>
-          <div className=''>
-            <h3 className='font-bold text-xl mb-5'> Summary</h3>
-            {billProperties.map((property, index) => (
-              <div className='my-3' key={index}>
-                <div className='flex justify-between items-center '>
-                  <h3 className='text-black'>
-                    {property?.title}
-                    {''}
-                  </h3>
-                  <h3>
-                    {property?.value} {''}
-                  </h3>
-                </div>
-              </div>
-            ))}
+    <div className='mx-auto grid max-w-5xl grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]'>
+      <BillingReview />
+
+      <div className='rounded-xl bg-white p-6 lg:sticky lg:top-4'>
+        <h3 className='mb-2 text-lg font-bold'>Order total</h3>
+        <dl>
+          <Row label='Photos' value={totalPhotos} />
+          {isPayAsGo && (
+            <>
+              <Row
+                label='Price per photo'
+                value={'$' + parseFloat(perPhotoCost).toFixed(2)}
+              />
+              <Row label='Subtotal' value={'$' + subTotal.toFixed(2)} />
+              <Row label='Tax' value={'$' + taxTotal.toFixed(2)} />
+              {discountRate > 0 && (
+                <Row label='Discount' value={discountRate + '%'} />
+              )}
+            </>
+          )}
+          <div className='mt-2 flex justify-between border-t border-shadow pt-3 text-base font-bold'>
+            <dt>Total</dt>
+            <dd className='text-lg text-main'>
+              {isPayAsGo
+                ? '$' + orderDetails.grand_total.toFixed(2)
+                : totalPhotos + (totalPhotos == 1 ? ' credit' : ' credits')}
+            </dd>
           </div>
+        </dl>
 
-          <hr />
-
-          {/* price section  */}
-          <div className='flex items-center space-x-3 my-5'>
-            <div>
-              <p className='px-5 py-2.5 border rounded text-2xl '>$</p>
+        {!isPayAsGo && (
+          <>
+            <div className='my-4 rounded-lg bg-[#f1edff] p-3 text-xs text-gray-600'>
+              <span className='capitalize'>{plan_name}</span> plan
+              {!Number.isNaN(remainingCredit) && (
+                <b className='block text-sm text-black'>
+                  {remainingCredit} credits left after this order
+                </b>
+              )}
             </div>
-            <div>
-              <h3 className='text-xl font-bold'>
-                <span className='mr-1'>$</span>{' '}
-                {orderDetails?.grand_total.toFixed(2)} <span>USD</span>
-              </h3>
-              <p className='text-neutral'>Cost</p>
-            </div>
-          </div>
-
-          {userData?.subscription?.plan_type !== 'pay-as-go' && (
             <OrderConfirmButton
               agree={agree}
               setAgree={setAgree}
               orderDetails={orderDetails}
             />
-          )}
-        </div>
-        {/* fight side  */}
-        {/* billing btn and process  */}
-        {/* when subscription plan is pay as to the execute this code */}
+          </>
+        )}
 
-        <div>
-          {userData?.subscription?.plan_type === 'pay-as-go' && (
-            <div className='p-5 border rounded-md shadow-md'>
-              <h3 className='text-xl font-bold mb-5'>Billing</h3>
-
-              <div className=''>
-                <label htmlFor='' className=''>
-                  Coupon
-                </label>
-                <br />
-                <div className='w-full flex gap-5 items-center mt-1.5'>
-                  <input
-                    type='text'
-                    onChange={(e) => setCoupon(e.target.value)}
-                    className='py-1.5 px-2 border rounded w-full'
-                  />
-                  <button
-                    disabled={isAppliedCoupon}
-                    onClick={handleApplyCoupon}
-                    className='px-3 py-1.5 text-white bg-main hover:bg-mainHover rounded disabled:bg-violet-200 '
-                  >
-                    Apply
-                  </button>
-                </div>
-              </div>
-
-              <p className='mt-5 mb-2'>Select Payment method</p>
-              <div className=''>
-                <label
-                  htmlFor='paypal_credit'
-                  className='border px-3 py-2 rounded grid grid-cols-2 items-center courser-pointer mb-5'
-                >
-                  <div className='flex items-center gap-2 font-bold'>
-                    <input
-                      onClick={(e) => {
-                        setPaymentMethod(
-                          paymentMethod === e.target.value
-                            ? null
-                            : e.target.value
-                        );
-                        setAgree(!agree);
-                      }}
-                      value='paypal / credit card'
-                      id='paypal_credit'
-                      type='radio'
-                      className='accent-main w-4 h-4'
-                      checked={paymentMethod === 'paypal / credit card'}
-                    />
-                    <p className='whitespace-nowrap'>Paypal / Credit Card</p>
-                  </div>
-                  <Image
-                    alt='payment methods'
-                    src={paymentMethods}
-                    width={200}
-                  />
-                </label>
-              </div>
-
-              <div>
-                <label
-                  htmlFor='agree_terms'
-                  className='flex items-start gap-x-4 px-2 mt-3 cursor-pointer'
-                >
-                  <input
-                    checked={paymentMethod === 'paypal / credit card'}
-                    id='agree_terms'
-                    type='checkbox'
-                    className='scale-125 mt-1'
-                  />
-                  <p className='text-sm'>
-                    I accept{' '}
-                    <Link
-                      target='_blank'
-                      href='https://www.infotecsourz.com/terms-and-conditions/'
-                      className='text-main hover:underline'
-                    >
-                      Terms
-                    </Link>
-                    <span className='px-2'>&</span>
-                    <Link
-                      target='_blank'
-                      href='https://www.infotecsourz.com/privacy-policy/'
-                      className='text-main hover:underline'
-                    >
-                      Privacy policy
-                    </Link>
-                  </p>
-                </label>
-              </div>
-
-              <div>
-                {paymentMethod === 'paypal / credit card' && (
-                  <div className='mt-8 '>
-                    <PaypalCheckoutButtons
-                      orderDetails={orderDetails}
-                      userData={userData}
-                      agree={agree}
-                    />
-                  </div>
-                )}
-              </div>
+        {isPayAsGo && (
+          <div className='mt-5'>
+            <label htmlFor='coupon' className='text-sm font-semibold'>
+              Coupon
+            </label>
+            <div className='mt-1.5 flex items-center gap-3'>
+              <input
+                id='coupon'
+                type='text'
+                onChange={(e) => setCoupon(e.target.value)}
+                className='w-full rounded-lg border border-shadow px-3 py-2 text-sm outline-0 focus:border-main'
+              />
+              <button
+                disabled={isAppliedCoupon}
+                onClick={handleApplyCoupon}
+                className='rounded-lg bg-main px-4 py-2 text-sm font-semibold text-white hover:bg-mainHover disabled:bg-gray-300'
+              >
+                Apply
+              </button>
             </div>
-          )}
-        </div>
-      </div>
-      <div className='my-5 flex justify-end'>
-        <button onClick={() => router.back()} className={styles.btn_shadow}>
+
+            <p className='mb-2 mt-5 text-sm font-semibold'>Payment method</p>
+            <label
+              htmlFor='paypal_credit'
+              className='mb-4 grid cursor-pointer grid-cols-2 items-center rounded-lg border border-shadow px-3 py-2'
+            >
+              <div className='flex items-center gap-2 font-semibold'>
+                <input
+                  onClick={(e) => {
+                    setPaymentMethod(
+                      paymentMethod === e.target.value ? null : e.target.value
+                    );
+                    setAgree(!agree);
+                  }}
+                  value='paypal / credit card'
+                  id='paypal_credit'
+                  type='radio'
+                  className='h-4 w-4 accent-main'
+                  checked={paymentMethod === 'paypal / credit card'}
+                  readOnly
+                />
+                <p className='whitespace-nowrap text-sm'>PayPal / Card</p>
+              </div>
+              <Image alt='payment methods' src={paymentMethods} width={200} />
+            </label>
+
+            <label
+              htmlFor='agree_terms'
+              className='flex cursor-pointer items-start gap-x-3'
+            >
+              <input
+                checked={paymentMethod === 'paypal / credit card'}
+                id='agree_terms'
+                type='checkbox'
+                readOnly
+                className='mt-1 h-4 w-4 accent-main'
+              />
+              <p className='text-sm'>
+                I accept{' '}
+                <Link
+                  target='_blank'
+                  href='https://www.infotecsourz.com/terms-and-conditions/'
+                  className='text-main hover:underline'
+                >
+                  Terms
+                </Link>
+                <span className='px-2'>&</span>
+                <Link
+                  target='_blank'
+                  href='https://www.infotecsourz.com/privacy-policy/'
+                  className='text-main hover:underline'
+                >
+                  Privacy policy
+                </Link>
+              </p>
+            </label>
+
+            {paymentMethod === 'paypal / credit card' && (
+              <div className='mt-6'>
+                <PaypalCheckoutButtons
+                  orderDetails={orderDetails}
+                  userData={userData}
+                  agree={agree}
+                />
+              </div>
+            )}
+          </div>
+        )}
+
+        <button
+          onClick={() => router.back()}
+          className='mt-4 w-full rounded-lg border border-shadow py-2.5 text-sm font-semibold hover:bg-gray-50'
+        >
           Back
         </button>
       </div>

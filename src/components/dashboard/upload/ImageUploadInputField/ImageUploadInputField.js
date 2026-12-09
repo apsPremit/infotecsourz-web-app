@@ -1,10 +1,8 @@
-import React, { useContext, useState } from 'react';
-import toast, { Toaster } from 'react-hot-toast';
-
-import { useSession } from 'next-auth/react';
+import { useAuth } from '@/context/AuthProvider';
 import { StateContext } from '@/context/StateProvider';
 import randomGenerator from '@/utils/functions/randomGenerator';
-import { useAuth } from '@/context/AuthProvider';
+import React, { useContext, useState } from 'react';
+import toast, { Toaster } from 'react-hot-toast';
 
 const ImageUploadInputField = ({ setFileUrl, isUploading, images }) => {
   const { userData } = useAuth();
@@ -22,10 +20,6 @@ const ImageUploadInputField = ({ setFileUrl, isUploading, images }) => {
   const handleFileUrl = (e) => {
     const generateId = randomGenerator();
     e.preventDefault();
-    console.log(
-      userData?.subscription?.remaining_credit,
-      setImageQuantityFromUrl
-    );
 
     // generate order id
 
@@ -46,42 +40,57 @@ const ImageUploadInputField = ({ setFileUrl, isUploading, images }) => {
 
   return (
     <div>
-      <h3 className='text-gray-500 text-lg mb-3'>
-        Add Google Drive, Dropbox, WeTransfer, FTP or any link{' '}
-      </h3>
-      <form onSubmit={handleFileUrl} className=' space-y-3'>
-        <div className='mb-5'>
-          <label className='block mb-1 text-sm' htmlFor='file link'>
-            File Link
+      <form
+        onSubmit={handleFileUrl}
+        className='grid items-start gap-3 md:grid-cols-[1fr_180px_auto]'
+      >
+        <div>
+          <label
+            className='mb-1.5 block text-xs font-semibold text-gray-700'
+            htmlFor='fileURL'
+          >
+            File link
           </label>
           <input
+            id='fileURL'
             defaultValue={fileUrl}
             required
             type='url'
             disabled={isDisabled}
             name='fileURL'
-            className='border  border-shadow w-full px-3 py-2 rounded outline-0 focus:border-main'
+            placeholder='https://drive.google.com/...'
+            className='w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-0 focus:border-main focus:ring-2 focus:ring-[#f1edff] disabled:bg-gray-50'
           />
         </div>
-        <div className='mb-5'>
-          <label className='block mb-1 text-sm' htmlFor='photo quantity'>
-            Quantity of photo
+        <div>
+          <label
+            className='mb-1.5 block text-xs font-semibold text-gray-700'
+            htmlFor='imageQuantity'
+          >
+            Number of photos
           </label>
           <input
+            id='imageQuantity'
             defaultValue={imageQuantityFromUrl == 0 ? '' : imageQuantityFromUrl}
             required
             disabled={isDisabled}
             type='text'
             name='imageQuantity'
-            className='border border-shadow w-full px-3 py-2 rounded outline-0 focus:border-main'
+            placeholder='e.g. 25'
+            className='w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-0 focus:border-main focus:ring-2 focus:ring-[#f1edff] disabled:bg-gray-50'
           />
         </div>
         <button
           disabled={isDisabled || isUploading}
-          className='px-3.5 py-2 bg-main hover:bg-mainHover disabled:opacity-20 disabled:cursor-not-allowed text-white rounded whitespace-nowrap'
+          className='whitespace-nowrap rounded-lg bg-main px-4 py-2.5 text-sm font-semibold text-white hover:bg-mainHover disabled:cursor-not-allowed disabled:bg-gray-300 md:mt-[26px]'
         >
-          Add Link
+          Add link
         </button>
+        <p className='text-xs text-gray-500 md:col-span-3'>
+          Make sure anyone with the link can view it. We use the number of
+          photos to count credits. Adding a link replaces file upload for this
+          order.
+        </p>
       </form>
       <Toaster />
     </div>

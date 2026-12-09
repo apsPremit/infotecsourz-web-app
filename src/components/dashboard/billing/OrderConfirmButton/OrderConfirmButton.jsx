@@ -49,17 +49,17 @@ const OrderConfirmButton = ({ agree, setAgree, orderDetails }) => {
     <div>
       <label
         htmlFor='agree_terms'
-        className='flex items-start gap-x-4 px-2 my-5 cursor-pointer'
+        className='my-4 flex cursor-pointer items-start gap-x-3'
       >
         <input
           onChange={() => setAgree(!agree)}
           id='agree_terms'
           checked={agree}
           type='checkbox'
-          className='scale-125 mt-1'
+          className='mt-1 h-4 w-4 accent-main'
         />
         <p className='text-sm'>
-          I accept
+          I accept{' '}
           <Link
             target='_blank'
             href='https://www.infotecsourz.com/terms-and-conditions/'
@@ -80,9 +80,9 @@ const OrderConfirmButton = ({ agree, setAgree, orderDetails }) => {
       <button
         disabled={!agree || loading}
         onClick={() => confirmOrder(orderDetails)}
-        className='w-full text-center text-white disabled:bg-blue-300 disabled:cursor-not-allowed bg-blue-500 rounded-lg py-3 text-lg hover:bg-blue-400 cursor-pointer'
+        className='w-full cursor-pointer rounded-lg bg-main py-3 text-center text-base font-semibold text-white hover:bg-mainHover disabled:cursor-not-allowed disabled:bg-gray-300'
       >
-        {loading ? 'Processing...' : ' Confirm Order'}
+        {loading ? 'Processing...' : 'Confirm order'}
       </button>
       <Toaster />
     </div>

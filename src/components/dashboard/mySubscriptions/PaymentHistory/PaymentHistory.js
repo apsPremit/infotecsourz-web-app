@@ -2,80 +2,62 @@ import moment from 'moment';
 import Link from 'next/link';
 import React from 'react';
 
+const th = 'px-5 py-3 text-left text-xs font-semibold uppercase text-gray-500';
+
 const PaymentHistory = ({ transactions }) => {
   return (
-    <>
-      {transactions?.length > 0 && (
-        <div>
-          <h1 className=' medium mb-3 ml-3 whitespace-nowrap text-2xl  text-gray-700'>
-            Payment History
-          </h1>
-          <div className='rounded border bg-white p-10'>
-            <div className='flex flex-col bg-white'>
-              <div className='-m-1.5 overflow-x-auto'>
-                <div className='inline-block min-w-full p-1.5 align-middle'>
-                  <div className='overflow-hidden'>
-                    <table className='min-w-full divide-y divide-gray-200 '>
-                      <thead>
-                        <tr className=''>
-                          <th
-                            scope='col'
-                            className=' whitespace-nowrap py-3 text-left text-xs font-medium text-gray-500'
-                          >
-                            Date
-                          </th>
-                          <th
-                            scope='col'
-                            className=' whitespace-nowrap py-3 text-left text-xs font-medium text-gray-500'
-                          >
-                            Description
-                          </th>
-                          <th
-                            scope='col'
-                            className=' whitespace-nowrap py-3 text-left text-xs font-medium text-gray-500'
-                          >
-                            Amount
-                          </th>
-                          <th
-                            scope='col'
-                            className=' whitespace-nowrap py-3 text-left text-xs font-medium text-gray-500'
-                          >
-                            Invoice
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody className='dark:divide-gray-700 divide-y divide-gray-200'>
-                        {transactions?.map((transaction, i) => (
-                          <tr key={transaction._id} className='text-gray-700'>
-                            <td className='text-sm '>
-                              {moment(transaction?.createdAT).format(
-                                'MM/D/YYYY'
-                              )}
-                            </td>
-                            <td className='text-sm '>{transaction?.pay_for}</td>
-                            <td className='text-sm '>
-                              ${transaction?.total_amount}
-                            </td>
-                            <td className='text-sm cursor-pointer'>
-                              <Link
-                                href={`/dashboard/invoice/${transaction.invoice_id}`}
-                                className='text-main hover:underline'
-                              >
-                                Download Invoice
-                              </Link>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+    <div className='overflow-hidden rounded-xl bg-white'>
+      <div className='px-5 pb-1 pt-5'>
+        <h2 className='text-lg font-bold'>Payment history</h2>
+        <p className='text-sm text-gray-500'>
+          Every payment on your account, with its invoice.
+        </p>
+      </div>
+      {transactions?.length > 0 ? (
+        <div className='overflow-x-auto'>
+          <table className='min-w-full'>
+            <thead>
+              <tr className='border-b border-gray-100'>
+                <th className={th}>Date</th>
+                <th className={th}>Description</th>
+                <th className={th}>Amount</th>
+                <th className={th}>Invoice</th>
+              </tr>
+            </thead>
+            <tbody>
+              {transactions.map((transaction) => (
+                <tr
+                  key={transaction._id}
+                  className='border-b border-gray-50 text-sm last:border-0'
+                >
+                  <td className='whitespace-nowrap px-5 py-3.5'>
+                    {moment(transaction?.createdAT).format('D MMM YYYY')}
+                  </td>
+                  <td className='px-5 py-3.5 capitalize'>
+                    {transaction?.pay_for}
+                  </td>
+                  <td className='px-5 py-3.5 font-semibold'>
+                    ${transaction?.total_amount}
+                  </td>
+                  <td className='px-5 py-3.5'>
+                    <Link
+                      href={`/dashboard/invoice/${transaction.invoice_id}`}
+                      className='font-semibold text-main hover:underline'
+                    >
+                      View invoice
+                    </Link>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
+      ) : (
+        <p className='px-5 py-10 text-center text-sm text-gray-500'>
+          No payments yet. They will show up here.
+        </p>
       )}
-    </>
+    </div>
   );
 };
 

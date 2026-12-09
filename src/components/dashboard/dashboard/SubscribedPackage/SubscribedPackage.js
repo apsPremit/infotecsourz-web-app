@@ -1,35 +1,58 @@
 'use client';
+import { useAuth } from '@/context/AuthProvider';
 import Link from 'next/link';
-import { useAuth } from '../../../../context/AuthProvider';
-import React from 'react';
 
+// Plan and credit summary at the top of the dashboard.
 const SubscribedPackage = () => {
   const { userData } = useAuth();
+  const subscription = userData?.subscription;
+  const hasPlan = Boolean(subscription && subscription.plan_name);
+  const remaining = Number(subscription?.remaining_credit ?? 0);
+  const total = Number(subscription?.total_credit ?? 0);
+  // Unlimited plans have no total, so there is nothing to draw a bar from.
+  const percent =
+    total > 0 ? Math.max(0, Math.min(100, (remaining / total) * 100)) : 0;
+
   return (
-    <div className='grid grid-cols-1 mg:grid-cols-2 lg:grid-cols-3 mb-5 text-white  '>
-      <div className={`mt-3 px-5 pt-2 pb-5 rounded-lg shadow bg-blue-500`}>
-        <p className='text-sm font-bold'>Subscribed Package</p>
-        {userData?.subscription ? (
-          <p className='text-lg font-bold my-1 capitalize'>
-            {userData?.subscription.plan_name}
-          </p>
+    <div className='flex flex-wrap items-center justify-between gap-5 rounded-2xl bg-gradient-to-r from-main to-[#7a4dff] p-6 text-white'>
+      <div>
+        <p className='text-xs font-semibold uppercase tracking-wider opacity-80'>
+          Your plan
+        </p>
+        {hasPlan ? (
+          <>
+            <h2 className='mt-1 text-2xl font-bold capitalize'>
+              {subscription.plan_name}
+            </h2>
+            {total > 0 && (
+              <div className='mt-3 h-2 w-64 max-w-full overflow-hidden rounded-full bg-white/30'>
+                <div
+                  className='h-full rounded-full bg-white'
+                  style={{ width: `${percent}%` }}
+                />
+              </div>
+            )}
+            <p className='mt-2 text-sm opacity-90'>
+              {total > 0
+                ? `${remaining} of ${total} credits left`
+                : `${remaining || 'Unlimited'} credits`}
+            </p>
+          </>
         ) : (
-          <Link href='/dashboard/plans'>
-            <p className='text-lg font-bold my-1 capitalize'>Subscribe Now</p>
-          </Link>
+          <>
+            <h2 className='mt-1 text-2xl font-bold'>No plan yet</h2>
+            <p className='mt-2 text-sm opacity-90'>
+              Choose a plan to start ordering.
+            </p>
+          </>
         )}
-        {userData?.subscription &&
-          userData?.subscription?.plan_type !== 'pay-as-go' && (
-            <>
-              <p className='text-sm'>
-                <span className='pr-1'> Remaining Credit:</span>
-                <span className='font-bold pe-1'>
-                  {userData?.subscription?.remaining_credit || '0'}
-                </span>
-              </p>
-            </>
-          )}
       </div>
+      <Link
+        href='/dashboard/pricing'
+        className='rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-main hover:bg-[#f1edff]'
+      >
+        {hasPlan ? 'Upgrade plan' : 'Subscribe now'}
+      </Link>
     </div>
   );
 };
