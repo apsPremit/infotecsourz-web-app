@@ -9,7 +9,7 @@ const Alert = ({ message }) => {
         <>
           <div
             role='alert'
-            className='font-regular relative mx-auto mb-6 flex w-full rounded-lg bg-blue-500 px-4 py-4 text-base text-white lg:w-1/2'
+            className='font-regular relative mx-auto mb-6 flex w-full rounded-xl border border-[#d9ceff] bg-[#f1edff] px-4 py-4 text-sm font-medium text-[#32249b] lg:w-1/2'
             data-dismissible='alert'
           >
             <div className='mr-12 '>
@@ -17,7 +17,7 @@ const Alert = ({ message }) => {
             </div>
             <button
               data-dismissible-target='alert'
-              className='!absolute  right-3 top-3 h-8 max-h-[32px] w-8 max-w-[32px] select-none rounded-lg text-center align-middle font-sans text-xs font-medium uppercase text-white transition-all hover:bg-white/10 active:bg-white/30 disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none'
+              className='!absolute  right-3 top-3 h-8 max-h-[32px] w-8 max-w-[32px] select-none rounded-lg text-center align-middle font-sans text-xs font-medium uppercase text-[#32249b] transition-all hover:bg-main/10 active:bg-main/20 disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none'
               type='button'
             >
               <span

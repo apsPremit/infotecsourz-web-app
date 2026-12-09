@@ -5,6 +5,11 @@ import axios from 'axios';
 import { getServerSession } from 'next-auth';
 import React from 'react';
 
+export const metadata = {
+  title: 'Buy Credit | Infotecsourz',
+  description: 'Photo Retouching App',
+};
+
 const getPlan = async (planId, access_token) => {
   try {
     const response = await axios.get(`${config.api_base_url}/plans/${planId}`, {
@@ -26,10 +31,8 @@ const page = async ({ searchParams }) => {
   const plan = await getPlan(plan_id, session?.user?.accessToken);
 
   return (
-    <div>
-      <div className='flex justify-center items-center h-screen w-full'>
-        <CreditBuyForm plan={plan} />
-      </div>
+    <div className='py-6'>
+      <CreditBuyForm plan={plan} />
     </div>
   );
 };

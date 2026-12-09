@@ -26,8 +26,9 @@ const Row = ({ label, value }) => (
 const SuccessOrder = () => {
   const search = useSearchParams();
   const orderId = search.get('orderId');
-  // A subscription also lands here. It sends a message and has no real order.
-  const isSubscription = Boolean(search.get('message'));
+  // A subscription also lands here (message "Subscription Successful").
+  // A placed order sends its own message, so check the text, not just its presence.
+  const isSubscription = /subscription/i.test(search.get('message') || '');
   const [copied, setCopied] = useState(false);
 
   // The order details are optional. A PayPal id or a failed request simply
