@@ -1,66 +1,89 @@
 import React, { useContext } from 'react';
-import ImageBox from '../ImageBox/ImageBox';
-import RadioButton from '@/components/shared/RadioButton/RadioButton';
-import SlideFoot from '../SlideFoot/SlideFoot';
+import { SketchPicker } from 'react-color';
+import { BsGrid, BsImage, BsPalette, BsSquare } from 'react-icons/bs';
 import { StateContext } from '@/context/StateProvider';
-import {
-  BlockPicker,
-  GithubPicker,
-  PhotoshopPicker,
-  SketchPicker,
-} from 'react-color';
-import SwitchToggle from '@/components/ui/SwitchToggle';
-import Draggable from 'react-draggable';
+import OptionCard from '@/components/newOrder/ui/OptionCard';
+import TipBox from '@/components/newOrder/ui/TipBox';
+import { useOrderPricing } from '@/components/newOrder/useOrderPricing';
+
+const backgroundOptions = [
+  {
+    value: 'white',
+    title: 'Pure white',
+    Icon: BsSquare,
+    description: 'Required for Amazon main images. Clean and classic.',
+    badge: 'Most popular',
+    costKey: 'background',
+  },
+  {
+    value: 'transparent',
+    title: 'Transparent',
+    Icon: BsGrid,
+    description: 'Place the product on any design later. Needs PNG or PSD.',
+    costKey: 'background',
+  },
+  {
+    value: 'original',
+    title: 'Keep original',
+    Icon: BsImage,
+    description: 'Leave the background as it is.',
+  },
+  {
+    value: 'custom',
+    title: 'Custom color',
+    Icon: BsPalette,
+    description: 'Match your brand color.',
+    costKey: 'background',
+  },
+];
 
 const BackgroundSlide = () => {
   const {
     backgroundColor,
     setBackgroundColor,
-    openOptions,
+    customBackground,
     setCustomBackground,
+    platforms,
   } = useContext(StateContext);
-
-  const backgroundOptions = [
-    { title: 'White', value: 'white' },
-    { title: 'Transparent', value: 'transparent' },
-    { title: 'Keep original background', value: 'original' },
-    { title: 'custom color', value: 'custom' },
-  ];
+  const { priceOf } = useOrderPricing();
 
   const handleColorChange = (color) => {
     setCustomBackground(color?.hex);
   };
 
   return (
-    <div className='relative'>
-      <div>
-        <ImageBox />
-        <h2 className='mb-5  text-lg font-bold'>Choose a background </h2>
-        <div className='grid grid-cols-2 lg:grid-cols-3 space-y-1.5'>
-          {backgroundOptions.map((item, i) => (
-            <SwitchToggle
-              toggler={() => setBackgroundColor(item.value)}
-              key={i}
-              label={item.title}
-              isChecked={item?.value === backgroundColor}
-            />
-          ))}
-        </div>
+    <div>
+      <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4'>
+        {backgroundOptions.map((item) => (
+          <OptionCard
+            key={item.value}
+            selected={item.value === backgroundColor}
+            onClick={() => setBackgroundColor(item.value)}
+            Icon={item.Icon}
+            title={item.title}
+            description={item.description}
+            badge={item.badge}
+            price={priceOf(item.costKey)}
+          />
+        ))}
       </div>
 
       {backgroundColor === 'custom' && (
-        <Draggable handle='.drag-handle' cancel='.sketch-picker *'>
-          <div className='absolute  top-0 -right-10 lg:-right-56  '>
-            <div className='drag-handle cursor-move bg-gray-200 p-2 rounded-t text-center'>
-              Drag
-            </div>
-            <SketchPicker
-              className='sketch-picker'
-              onChange={handleColorChange}
-              color={backgroundColor}
-            />
-          </div>
-        </Draggable>
+        <div className='mt-5'>
+          <p className='mb-2 text-sm font-semibold'>Your color</p>
+          <SketchPicker
+            className='sketch-picker'
+            onChange={handleColorChange}
+            color={customBackground || '#ffffff'}
+          />
+        </div>
+      )}
+
+      {platforms.amazon && backgroundColor && backgroundColor !== 'white' && (
+        <TipBox>
+          <b>Selling on Amazon?</b> Your main image needs a pure white
+          background.
+        </TipBox>
       )}
     </div>
   );

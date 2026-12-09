@@ -1,79 +1,57 @@
 'use client';
-import TabButton from '@/components/shared/TabButton/TabButton';
+import React, { useContext } from 'react';
+import { BsCheckLg } from 'react-icons/bs';
 import { StateContext } from '@/context/StateProvider';
-import React, { useCallback, useContext, useState } from 'react';
-import { Swiper, SwiperSlide } from 'swiper/react';
-import 'swiper/css';
+import { NEW_ORDER_STEPS } from '../stepConfig';
 
+// Progress bar: finished steps get a check mark and can be clicked to go back.
 const NewOrderTab = () => {
-  const { currentSlide } = useContext(StateContext);
-
-  let activeTabs = [];
-
-  const tabData = [
-    { id: 1, title: 'Photo Type' },
-    { id: 2, title: 'Name' },
-    { id: 3, title: 'Formats' },
-    { id: 4, title: 'Background' },
-    { id: 5, title: 'Platforms' },
-    { id: 6, title: 'Cropping & Alignment' },
-    { id: 7, title: 'Final Touch' },
-  ];
-  for (let i = 1; i <= currentSlide; i++) {
-    if (!activeTabs.includes(i)) {
-      activeTabs.push(i);
-    }
-  }
+  const { currentSlide, setCurrentSlide } = useContext(StateContext);
 
   return (
-    <div>
-      <div className='relative hidden flex-wrap items-center  gap-x-2 lg:flex'>
-        {tabData.map((item, index) => (
-          <TabButton
-            key={index}
-            id={item?.id}
-            title={item?.title}
-            isActive={activeTabs.includes(item?.id)}
-          />
-        ))}
-      </div>
-      <div className='lg:hidden'>
-        <Swiper
-          breakpoints={{
-            0: {
-              slidesPerView: 2,
-            },
-            400: {
-              slidesPerView: 3,
-            },
-            550: {
-              slidesPerView: 3,
-            },
-            650: {
-              slidesPerView: 4,
-            },
-            780: {
-              slidesPerView: 5,
-            },
-            950: {
-              slidesPerView: 6,
-            },
-          }}
-          className=''
-        >
-          {tabData.map((item, index) => (
-            <SwiperSlide key={index}>
-              <TabButton
-                text_size='xs'
-                id={item?.id}
-                title={item?.title}
-                isActive={activeTabs.includes(item?.id)}
-              />
-            </SwiperSlide>
-          ))}
-        </Swiper>
-      </div>
-    </div>
+    <nav aria-label='Order steps'>
+      <ol className='flex gap-1.5 overflow-x-auto pb-1'>
+        {NEW_ORDER_STEPS.map((step) => {
+          const done = step.id < currentSlide;
+          const current = step.id === currentSlide;
+          return (
+            <li key={step.id} className='min-w-[96px] flex-1'>
+              <button
+                type='button'
+                disabled={!done}
+                onClick={() => setCurrentSlide(step.id)}
+                aria-current={current ? 'step' : undefined}
+                className='flex w-full flex-col gap-2 text-left disabled:cursor-default'
+              >
+                <span
+                  className={`h-1.5 rounded-full ${
+                    done || current ? 'bg-main' : 'bg-shadow'
+                  }`}
+                />
+                <span
+                  className={`flex items-center gap-1.5 whitespace-nowrap text-xs ${
+                    current ? 'font-semibold text-black' : 'text-gray-500'
+                  }`}
+                >
+                  <span
+                    className={`flex h-[18px] w-[18px] items-center justify-center rounded-full text-[10px] font-bold ${
+                      done
+                        ? 'bg-emerald-600 text-white'
+                        : current
+                          ? 'bg-main text-white'
+                          : 'bg-shadow text-gray-700'
+                    }`}
+                  >
+                    {done ? <BsCheckLg size={9} /> : step.id}
+                  </span>
+                  {step.short}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
   );
 };
 
