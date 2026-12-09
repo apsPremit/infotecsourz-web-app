@@ -1,15 +1,15 @@
-import React from 'react';
-import styles from '@/app/styles.module.css';
 import OtpVerifyForm from '@/components/authentication/OtpVerifyForm/OtpVerifyForm';
+import AuthLayout from '@/components/authentication/AuthLayout';
 
-const page = () => {
-  return (
-    <div
-      className={`flex h-screen w-screen items-center justify-center ${styles.bg_image}`}
-    >
-      <OtpVerifyForm />
-    </div>
-  );
+export const metadata = {
+  title: 'Verify OTP | Infotecsourz',
+  description: '$20 Free Credit Photo Retouching App',
 };
 
-export default page;
+const VerifyOtp = () => (
+  <AuthLayout>
+    <OtpVerifyForm />
+  </AuthLayout>
+);
+
+export default VerifyOtp;

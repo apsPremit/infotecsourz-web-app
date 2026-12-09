@@ -1,14 +1,15 @@
-import styles from '@/app/styles.module.css';
 import NewPasswordForm from '@/components/authentication/NewPasswordForm/NewPasswordForm';
+import AuthLayout from '@/components/authentication/AuthLayout';
 
-const NewPassword = () => {
-  return (
-    <div
-      className={`flex h-screen w-screen items-center justify-center ${styles.bg_image}`}
-    >
-      <NewPasswordForm />
-    </div>
-  );
+export const metadata = {
+  title: 'New password | Infotecsourz',
+  description: '$20 Free Credit Photo Retouching App',
 };
+
+const NewPassword = () => (
+  <AuthLayout>
+    <NewPasswordForm />
+  </AuthLayout>
+);
 
 export default NewPassword;
