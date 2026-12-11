@@ -1,8 +1,9 @@
 'use client';
 import { PayPalScriptProvider } from '@paypal/react-paypal-js';
+import config from '@/config';
 
 const initialOptions = {
-  clientId: process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID,
+  clientId: config.paypal_client_id,
   currency: 'USD',
   intent: 'capture',
 };
