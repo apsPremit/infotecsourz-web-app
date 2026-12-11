@@ -2,7 +2,6 @@
 import React from 'react';
 import PlanBox from '../Planbox/Planbox';
 import PaymentHistory from '../PaymentHistory/PaymentHistory';
-import SavedCards from '../SavedCards/SavedCards';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import axios from 'axios';
@@ -74,7 +73,6 @@ const MyBillingPage = () => {
       ) : (
         <PlanBox subscription={subscriptions} />
       )}
-      <SavedCards />
       <PaymentHistory transactions={transactions} />
     </div>
   );
