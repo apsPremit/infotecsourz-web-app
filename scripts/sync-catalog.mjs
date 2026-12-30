@@ -19,7 +19,7 @@ const APPS = [
     ready: true,
   },
   { folder: 'shopify-app', files: [CATALOG, PRICING, CHECK], ready: true },
-  { folder: 'infotecsourz-super-admin', files: [CATALOG], ready: false },
+  { folder: 'infotecsourz-super-admin', files: [CATALOG], ready: true },
 ];
 
 const master = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
