@@ -5,6 +5,7 @@ import DashboardHeader from '@/components/dashboard/DashboardHeader/DashboardHea
 export default function DashboardLayout({ children }) {
   return (
     <section>
+      {/* clears the new order when the customer leaves the dashboard */}
       <DashboardReset />
       <div className='grid grid-cols-12 gap-5  mx-auto'>
         <div className='col-span-12 lg:col-span-2'>
