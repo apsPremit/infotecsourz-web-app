@@ -1,17 +1,17 @@
 'use client';
-import React, { useContext, useState } from 'react';
+import React, { useState } from 'react';
 import { Toaster } from 'react-hot-toast';
 import Link from 'next/link';
 import Image from 'next/image';
 import paymentMethods from '../../../../../public/images/others/payment_methods.png';
 import Swal from 'sweetalert2';
-import { StateContext } from '@/context/StateProvider';
+import config from '@/config';
 import PaypalSubscriptionButtons from './PaypalSubscription.buttons';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 const PricingBilling = ({ plan }) => {
   const router = useRouter();
-  const { taxRate, isTermsAgreed, setIsTermsAgreed } = useContext(StateContext);
+  const taxRate = config.tax_rate;
   const [showDetails, setShowDetails] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState(null);
   const [agree, setAgree] = useState(false);

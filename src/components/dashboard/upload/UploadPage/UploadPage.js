@@ -1,5 +1,5 @@
 'use client';
-import React, { useContext, useState } from 'react';
+import React, { useState } from 'react';
 import styles from '@/app/styles.module.css';
 import { useRouter } from 'next/navigation';
 import './UploadPage.css';
@@ -9,7 +9,14 @@ import { useSession } from 'next-auth/react';
 import UploadField from '../UploadField/UploadField';
 import ImageUploadInputField from '../ImageUploadInputField/ImageUploadInputField';
 import ShowImages from '../ShowImages/ShowImages';
-import { StateContext } from '@/context/StateProvider';
+import { useDispatch, useSelector } from 'react-redux';
+import {
+  ifSameVisit,
+  setImages,
+  setImageStatus,
+  setUploadResult,
+} from '@/redux/features/uploadSlice';
+import { selectUpload } from '@/redux/orderSelectors';
 import toast, { Toaster } from 'react-hot-toast';
 import { useAuth } from '@/context/AuthProvider';
 import {
@@ -19,18 +26,10 @@ import {
 import { imageFormats } from '@/assets/images/imgTypes';
 
 const UploadPage = () => {
-  const {
-    totalFileSize,
-    uploadedImages,
-    setUploadedImageCount,
-    setFileUrl,
-    setOrderId,
-    setImageSource,
-    images,
-    fileUrl,
-    imageSource,
-    setImages,
-  } = useContext(StateContext);
+  const dispatch = useDispatch();
+  const { images, fileUrl, imageSource, visit } = useSelector(selectUpload);
+  // for results that arrive later, see uploadSlice.js
+  const save = (action) => dispatch(ifSameVisit(visit, action));
   const [selectedImages, setSelectedImages] = useState([]);
   const [isUploading, setUploading] = useState(false);
   const [isOpen, setOpen] = useState(false);
@@ -107,7 +106,7 @@ const UploadPage = () => {
 
     // Merge the filtered new images with the existing ones
     const mergedImages = [...images, ...filteredImageList];
-    setImages(mergedImages);
+    save(setImages(mergedImages));
 
     // Filter images that need to be uploaded
     const imagesToUpload = mergedImages.filter((image) => !image.isUploaded);
@@ -134,9 +133,13 @@ const UploadPage = () => {
       const urls = response?.data?.urls;
       setTempSource(response?.data?.image_source);
       await uploadFiles(urls, files);
-      setOrderId(response?.data?.order_id);
-      setImageSource(response?.data?.image_source);
-      setUploadedImageCount(urls.length);
+      save(
+        setUploadResult({
+          orderId: response?.data?.order_id,
+          imageSource: response?.data?.image_source,
+          uploadedImageCount: urls.length,
+        })
+      );
       toast.success('images uploaded successfully');
     } catch (error) {
       console.log(error);
@@ -144,15 +147,8 @@ const UploadPage = () => {
     }
   };
 
-  const updateImgStatus = (imageName, loading = false, isUploaded = false) => {
-    setImages((prevImages) =>
-      prevImages.map((image) =>
-        image.file.name === imageName
-          ? { ...image, loading: loading, isUploaded: isUploaded }
-          : image
-      )
-    );
-  };
+  const updateImgStatus = (name, loading = false, isUploaded = false) =>
+    save(setImageStatus({ name, loading, isUploaded }));
 
   const uploadFile = async (url, file) => {
     updateImgStatus(file.name, true, false);
@@ -254,7 +250,6 @@ const UploadPage = () => {
                       images={images}
                       isUploading={isUploading}
                       selectedImages={selectedImages}
-                      setFileUrl={setFileUrl}
                     />
                   </div>
                 </details>
@@ -263,12 +258,9 @@ const UploadPage = () => {
                 <div className='mt-8'>
                   <ShowImages
                     // uploadHandler={handleImageUploading}
-                    uploadedImage={uploadedImages}
                     onImageUpdate={onImageUpdate}
                     onImageRemove={onImageRemove}
                     onImageRemoveAll={onImageRemoveAll}
-                    totalFileSize={totalFileSize}
-                    uploadedImages={uploadedImages}
                     isUploading={isUploading}
                   />
                 </div>

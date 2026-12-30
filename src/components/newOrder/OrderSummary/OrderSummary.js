@@ -1,43 +1,52 @@
 'use client';
-import React, { useContext } from 'react';
-import { StateContext } from '@/context/StateProvider';
+import React from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { setCurrentSlide } from '@/redux/features/orderSlice';
+import {
+  selectCostLines,
+  selectOrder,
+  selectPhotoRequirements,
+  selectPhotoTotalCost,
+  selectRoomService,
+  selectSelectedServices,
+  selectStagingCost,
+} from '@/redux/orderSelectors';
 import { useAuth } from '@/context/AuthProvider';
 
 import {
-  PHOTO_TYPE_LABELS,
   BACKGROUND_LABELS,
   PLATFORM_LABELS,
 } from '@/utils/functions/orderLabels';
+import { photoTypeLabel } from '@/utils/functions/photoTypeLabel';
+import { getOrderSteps } from '../stepConfig';
 
 const trueKeys = (obj) => Object.keys(obj).filter((key) => obj[key]);
 
 // Live "Your order" panel: fills in as the customer chooses.
 // Shown only when NEXT_PUBLIC_SHOW_ORDER_PREVIEW is not "false".
 const OrderSummary = () => {
+  const dispatch = useDispatch();
   const {
     currentSlide,
-    setCurrentSlide,
     photoType,
     orderName,
-    formats,
     backgroundColor,
     customBackground,
-    platforms,
     alignments,
     openOptions,
-    productFinalSpecs,
-    modelFinalSpecs,
-    costLines,
-    productTotalCost,
-    modelTotalCost,
-  } = useContext(StateContext);
+    stagingRooms,
+  } = useSelector(selectOrder);
+  const photoRequirements = useSelector(selectPhotoRequirements);
+  const selectedServices = useSelector(selectSelectedServices);
+  const costLines = useSelector(selectCostLines);
+  const photoTotalCost = useSelector(selectPhotoTotalCost);
+  const roomService = useSelector(selectRoomService);
+  const stagingCost = useSelector(selectStagingCost);
   const { userData } = useAuth();
   const subscription = userData?.subscription;
   const isPayAsGo = subscription?.plan_type === 'pay-as-go';
 
-  const finalCount = trueKeys(
-    photoType === 'model' ? modelFinalSpecs : productFinalSpecs
-  ).length;
+  const finalCount = trueKeys(selectedServices).length;
   const margin = openOptions.isOpenCustomMargin
     ? 'custom margins'
     : alignments.marginOverall
@@ -49,17 +58,18 @@ const OrderSummary = () => {
         .filter(Boolean)
         .join(' · ');
 
+  const visibleSteps = getOrderSteps(photoType).map(({ id }) => id);
   const rows = [
     {
       step: 1,
       label: 'Photo type',
-      value: PHOTO_TYPE_LABELS[photoType] || '',
+      value: photoTypeLabel(photoType),
     },
     { step: 2, label: 'Name', value: orderName?.trim() || '' },
     {
       step: 3,
       label: 'Format',
-      value: trueKeys(formats)
+      value: photoRequirements.formats
         .map((key) => key.toUpperCase())
         .join(', '),
     },
@@ -75,7 +85,7 @@ const OrderSummary = () => {
     {
       step: 5,
       label: 'Sells on',
-      value: trueKeys(platforms)
+      value: photoRequirements.platforms
         .map((key) => PLATFORM_LABELS[key] || key)
         .join(', '),
     },
@@ -87,9 +97,7 @@ const OrderSummary = () => {
         ? `${finalCount} service${finalCount > 1 ? 's' : ''}`
         : '',
     },
-  ];
-
-  const total = photoType === 'model' ? modelTotalCost : productTotalCost;
+  ].filter((row) => visibleSteps.includes(row.step));
 
   return (
     <aside className='h-fit rounded-xl border-2 border-shadow p-5 lg:sticky lg:top-4'>
@@ -112,7 +120,7 @@ const OrderSummary = () => {
                   {row.step < currentSlide && (
                     <button
                       type='button'
-                      onClick={() => setCurrentSlide(row.step)}
+                      onClick={() => dispatch(setCurrentSlide(row.step))}
                       className='ml-2 text-xs font-semibold text-main hover:underline'
                     >
                       Edit
@@ -129,7 +137,7 @@ const OrderSummary = () => {
         ))}
       </ul>
 
-      {isPayAsGo && costLines.length > 0 && (
+      {isPayAsGo && photoType && costLines.length > 0 && (
         <ul className='mt-3 text-xs'>
           {costLines.map((line) => (
             <li key={line.key} className='flex justify-between py-0.5'>
@@ -144,11 +152,20 @@ const OrderSummary = () => {
         <div className='mt-3 rounded-xl bg-main/10 p-3.5'>
           <p className='text-xs text-gray-500'>Estimated price per photo</p>
           <p className='text-2xl font-bold text-main'>
-            ${total}
+            ${photoTotalCost}
             <span className='ml-1 text-xs font-normal text-gray-500'>
               / photo
             </span>
           </p>
+          {roomService && (
+            <p className='mt-1 text-sm font-semibold text-main'>
+              + ${stagingCost.toFixed(2)} {roomService.title.toLowerCase()}
+              <span className='ml-1 text-xs font-normal text-gray-500'>
+                / {Number(stagingRooms)}{' '}
+                {Number(stagingRooms) === 1 ? 'room' : 'rooms'}
+              </span>
+            </p>
+          )}
           <p className='mt-1 text-[11px] leading-4 text-gray-500'>
             You&apos;ll review the final total after uploading your photos.
           </p>

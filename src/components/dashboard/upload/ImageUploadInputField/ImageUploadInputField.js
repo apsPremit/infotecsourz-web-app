@@ -1,20 +1,17 @@
 import { useAuth } from '@/context/AuthProvider';
-import { StateContext } from '@/context/StateProvider';
+import { useDispatch, useSelector } from 'react-redux';
+import { setPhotoLink } from '@/redux/features/uploadSlice';
+import { selectUpload } from '@/redux/orderSelectors';
 import randomGenerator from '@/utils/functions/randomGenerator';
-import React, { useContext, useState } from 'react';
+import React from 'react';
 import toast, { Toaster } from 'react-hot-toast';
 
-const ImageUploadInputField = ({ setFileUrl, isUploading, images }) => {
+const ImageUploadInputField = ({ isUploading, images }) => {
   const { userData } = useAuth();
 
-  const {
-    uploadedImageCount,
-    imageQuantityFromUrl,
-    fileUrl,
-    setImageQuantityFromUrl,
-    setOrderId,
-    orderId,
-  } = useContext(StateContext);
+  const dispatch = useDispatch();
+  const { uploadedImageCount, imageQuantityFromUrl, fileUrl } =
+    useSelector(selectUpload);
   const isDisabled = uploadedImageCount > 0 || images?.length > 0;
 
   const handleFileUrl = (e) => {
@@ -32,9 +29,13 @@ const ImageUploadInputField = ({ setFileUrl, isUploading, images }) => {
     ) {
       return toast.error('you have not require credit please update your plan');
     }
-    setFileUrl(url);
-    setImageQuantityFromUrl(imageQuantity);
-    setOrderId(generateId);
+    dispatch(
+      setPhotoLink({
+        orderId: generateId,
+        fileUrl: url,
+        imageQuantityFromUrl: imageQuantity,
+      })
+    );
     toast.success('image source link added');
   };
 

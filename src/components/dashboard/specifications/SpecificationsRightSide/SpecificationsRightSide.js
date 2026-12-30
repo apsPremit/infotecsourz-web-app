@@ -1,33 +1,43 @@
 'use client';
 import config from '@/config';
-import { StateContext } from '@/context/StateProvider';
+import {
+  ifSameVisit,
+  setInstructionSource,
+} from '@/redux/features/uploadSlice';
+import { useOrderPricing } from '@/components/newOrder/useOrderPricing';
+import {
+  setCurrentSlide,
+  setProductDetailsDescription,
+} from '@/redux/features/orderSlice';
+import { selectOrder, selectUpload } from '@/redux/orderSelectors';
 import axios from 'axios';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
-import React, { useContext, useState } from 'react';
+import React, { useState } from 'react';
 import toast from 'react-hot-toast';
 import { BsUpload } from 'react-icons/bs';
 import { ImSpinner2 } from 'react-icons/im';
+import { useDispatch, useSelector } from 'react-redux';
 import styles from '@/app/styles.module.css';
 
 const SpecificationsRightSide = () => {
-  const {
-    productDetailsDescription,
-    orderId,
-    hasInstructions,
-    setProductDetailsDescription,
-    instructionSource,
-    setInstructionSource,
-    returnTime,
-  } = useContext(StateContext);
+  const dispatch = useDispatch();
+  const { productDetailsDescription, returnTime } = useSelector(selectOrder);
+  const { orderId, instructionSource, visit } = useSelector(selectUpload);
   const [isUploading, setUploading] = useState(false);
   const [fileNames, setFileNames] = useState([]);
   const router = useRouter();
+  const { needsPaidOption } = useOrderPricing();
   const session = useSession();
   const user = session?.data?.user;
 
   const handleProceed = () => {
     router.push('/dashboard/billing');
+  };
+
+  const handleAddService = () => {
+    dispatch(setCurrentSlide(7));
+    router.push('/dashboard/new_order');
   };
 
   const handleInstructionUpload = async (e) => {
@@ -48,7 +58,12 @@ const SpecificationsRightSide = () => {
 
       setUploading(false);
       if (result.success) {
-        setInstructionSource(result.data.instruction_source);
+        dispatch(
+          ifSameVisit(
+            visit,
+            setInstructionSource(result.data.instruction_source)
+          )
+        );
         setFileNames(selectedFileArray.map((file) => file.name));
       }
       toast.success('upload successful');
@@ -72,7 +87,9 @@ const SpecificationsRightSide = () => {
           </span>
           <textarea
             defaultValue={productDetailsDescription}
-            onBlur={(e) => setProductDetailsDescription(e.target.value)}
+            onBlur={(e) =>
+              dispatch(setProductDetailsDescription(e.target.value))
+            }
             rows={4}
             placeholder='For example: keep the shadow soft, remove the background clutter, brighten the colors.'
             className='w-full rounded-lg border border-gray-300 px-4 py-3 text-sm text-black outline-0 focus:border-main focus:ring-2 focus:ring-[#f1edff]'
@@ -106,7 +123,6 @@ const SpecificationsRightSide = () => {
             type='file'
             multiple
             name='instructions'
-            disabled={hasInstructions}
             className='hidden disabled:cursor-not-allowed'
           />
         </label>
@@ -125,16 +141,30 @@ const SpecificationsRightSide = () => {
       </div>
 
       {/* btn proceed  */}
-      <div className='mt-6 flex items-center justify-between gap-4 border-t border-shadow pt-4'>
+      <div className='mt-6 flex flex-col gap-4 border-t border-shadow pt-4 sm:flex-row sm:items-center sm:justify-between'>
         <p className='text-sm text-gray-500'>
-          {returnTime ? '' : 'Choose a turn around time to continue'}
+          {!returnTime && 'Choose a turn around time to continue'}
+          {returnTime > 0 && needsPaidOption && (
+            <>
+              This order has nothing to pay for yet. Choose a faster turn around
+              time or{' '}
+              <button
+                type='button'
+                onClick={handleAddService}
+                className='font-semibold text-main underline'
+              >
+                add a service
+              </button>
+              .
+            </>
+          )}
         </p>
-        <div className='flex gap-3'>
+        <div className='flex shrink-0 gap-3'>
           <button onClick={() => router.back()} className={styles.btn_shadow}>
             Back
           </button>
           <button
-            disabled={!returnTime}
+            disabled={!returnTime || needsPaidOption}
             onClick={handleProceed}
             className='flex rounded-lg bg-main px-5 py-2 font-semibold text-white hover:bg-mainHover disabled:cursor-not-allowed disabled:bg-gray-300'
           >

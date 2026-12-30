@@ -1,7 +1,16 @@
 'use client';
 import BillingReview from '../BillingReview/BillingReview';
-import React, { useContext, useState } from 'react';
-import { StateContext } from '../../../../context/StateProvider';
+import React, { useState } from 'react';
+import { useSelector } from 'react-redux';
+import config from '@/config';
+import { useOrderPricing } from '@/components/newOrder/useOrderPricing';
+import {
+  selectOrder,
+  selectPhotoRequirements,
+  selectRoomService,
+  selectStagingCost,
+  selectUpload,
+} from '@/redux/orderSelectors';
 import PaypalCheckoutButtons from '../PaypalCheckoutButtons/PaypalCheckoutButtons';
 import OrderConfirmButton from '../OrderConfirmButton/OrderConfirmButton';
 import Link from 'next/link';
@@ -16,21 +25,25 @@ import { useRouter } from 'next/navigation';
 const BillingPage = () => {
   const router = useRouter();
   const {
-    uploadedImageCount,
-    perPhotoCost,
     photoType,
-    imageQuantityFromUrl,
-    taxRate,
+    orderName,
+    stagingRooms,
+    returnTime,
     productDetailsDescription,
+  } = useSelector(selectOrder);
+  const photoRequirements = useSelector(selectPhotoRequirements);
+  const roomService = useSelector(selectRoomService);
+  const stagingCost = useSelector(selectStagingCost);
+  const { isPayAsGo, perPhotoCost, needsPaidOption } = useOrderPricing();
+  const {
+    uploadedImageCount,
+    imageQuantityFromUrl,
     fileUrl,
     imageSource,
-    orderName,
-    returnTime,
     instructionSource,
-    photoRequirements,
     orderId,
     images,
-  } = useContext(StateContext);
+  } = useSelector(selectUpload);
   const [coupon, setCoupon] = useState(null);
   const [isAppliedCoupon, setAppliedCoupon] = useState(false);
   const [applyCoupon] = useApplyCouponMutation();
@@ -46,9 +59,12 @@ const BillingPage = () => {
   const { plan_name, remaining_credit, price, photos, facilities } =
     userData?.subscription || {};
 
+  const taxRate = config.tax_rate;
   let totalPhotos =
     uploadedImageCount < 1 ? imageQuantityFromUrl : images?.length;
-  let subTotal = totalPhotos * perPhotoCost;
+  // Virtual staging is charged per room, on top of the per-photo price.
+  const roomsTotal = isPayAsGo ? stagingCost : 0;
+  let subTotal = totalPhotos * perPhotoCost + roomsTotal;
   let taxTotal = (taxRate / 100) * subTotal;
   let grandTotal = subTotal + taxTotal - discountAmount;
 
@@ -92,7 +108,6 @@ const BillingPage = () => {
     }
   };
 
-  const isPayAsGo = userData?.subscription?.plan_type === 'pay-as-go';
   const Row = ({ label, value }) => (
     <div className='flex justify-between py-2 text-sm'>
       <dt className='text-gray-500'>{label}</dt>
@@ -114,6 +129,14 @@ const BillingPage = () => {
                 label='Price per photo'
                 value={'$' + parseFloat(perPhotoCost).toFixed(2)}
               />
+              {roomService && (
+                <Row
+                  label={`${roomService.title} (${Number(stagingRooms)} ${
+                    Number(stagingRooms) === 1 ? 'room' : 'rooms'
+                  })`}
+                  value={'$' + roomsTotal.toFixed(2)}
+                />
+              )}
               <Row label='Subtotal' value={'$' + subTotal.toFixed(2)} />
               <Row label='Tax' value={'$' + taxTotal.toFixed(2)} />
               {discountRate > 0 && (
@@ -149,7 +172,14 @@ const BillingPage = () => {
           </>
         )}
 
-        {isPayAsGo && (
+        {needsPaidOption && (
+          <p className='mt-4 rounded-lg bg-[#f1edff] p-3 text-sm text-gray-600'>
+            This order has nothing to pay for yet. Use Edit to add a service or
+            choose a faster turn around time.
+          </p>
+        )}
+
+        {isPayAsGo && !needsPaidOption && (
           <div className='mt-5'>
             <label htmlFor='coupon' className='text-sm font-semibold'>
               Coupon

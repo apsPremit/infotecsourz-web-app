@@ -1,6 +1,7 @@
 'use client';
-import { StateContext } from '@/context/StateProvider';
-import React, { useContext } from 'react';
+import { useDispatch } from 'react-redux';
+import { toggleSidebar } from '@/redux/features/uiSlice';
+import React from 'react';
 import { usePathname } from 'next/navigation';
 import { RxHamburgerMenu } from 'react-icons/rx';
 
@@ -47,7 +48,7 @@ const getTitle = (pathname) => {
 };
 
 const DashboardHeader = () => {
-  const { isSidebarOpen, setSidebarOpen } = useContext(StateContext);
+  const dispatch = useDispatch();
   const pathname = usePathname() || '';
   const { title, hint } = getTitle(pathname);
 
@@ -60,7 +61,7 @@ const DashboardHeader = () => {
     <div className='flex items-center justify-between py-5'>
       <div className='flex items-center'>
         <button
-          onClick={() => setSidebarOpen(!isSidebarOpen)}
+          onClick={() => dispatch(toggleSidebar())}
           className='mr-3 text-xl lg:hidden'
           aria-label='Open menu'
         >

@@ -1,7 +1,9 @@
 'use client';
-import React, { useContext } from 'react';
+import React from 'react';
 import config from '@/config';
-import { StateContext } from '@/context/StateProvider';
+import { useDispatch, useSelector } from 'react-redux';
+import { setCurrentSlide } from '@/redux/features/orderSlice';
+import { selectOrder } from '@/redux/orderSelectors';
 import FinalSlide from '@/components/newOrder/slides/FinalSlide/FinalSlide';
 import AlignSlide from '@/components/newOrder/slides/AlignSlide/AlignSlide';
 import BackgroundSlide from '@/components/newOrder/slides/BackgroundSlide/BackgroundSlide';
@@ -11,26 +13,29 @@ import SlideFoot from '../slides/SlideFoot/SlideFoot';
 import TypeSlide from '../slides/TypeSlide/TypeSlide';
 import PlatformSlide from '../slides/PlatformSlide/PlatformSlide';
 import OrderSummary from '../OrderSummary/OrderSummary';
-import { NEW_ORDER_STEPS } from '../stepConfig';
+import { getOrderSteps } from '../stepConfig';
 
 const Slider = () => {
-  const { currentSlide, setCurrentSlide } = useContext(StateContext);
+  const dispatch = useDispatch();
+  const { currentSlide, photoType } = useSelector(selectOrder);
   // Live order summary on the side. On by default; turn off with
   // NEXT_PUBLIC_SHOW_ORDER_PREVIEW=false (see src/config/index.js).
   const showPreview = config.show_order_preview;
-  const step = NEW_ORDER_STEPS[currentSlide - 1];
+  const steps = getOrderSteps(photoType);
+  const stepIndex = steps.findIndex(({ id }) => id === currentSlide);
+  const step = steps[stepIndex];
 
   // prev button handler
   const handlePrev = () => {
-    if (currentSlide > 1) {
-      setCurrentSlide(currentSlide - 1);
+    if (stepIndex > 0) {
+      dispatch(setCurrentSlide(steps[stepIndex - 1].id));
     }
   };
 
   // next button handler
   const handleNext = () => {
-    if (currentSlide < 7) {
-      setCurrentSlide(currentSlide + 1);
+    if (stepIndex < steps.length - 1) {
+      dispatch(setCurrentSlide(steps[stepIndex + 1].id));
     }
   };
 
@@ -42,7 +47,7 @@ const Slider = () => {
     >
       <div className='w-full rounded-xl border-2 border-shadow p-5'>
         <p className='text-xs font-semibold uppercase tracking-wider text-main'>
-          Step {currentSlide} of {NEW_ORDER_STEPS.length}
+          Step {stepIndex + 1} of {steps.length}
         </p>
         <h1 className='mt-1 text-xl font-bold'>{step.title}</h1>
         <p className='mt-1 max-w-2xl text-sm leading-6 text-gray-500'>

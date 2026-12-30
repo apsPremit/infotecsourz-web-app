@@ -1,10 +1,9 @@
 'use client';
-import React, { useContext, useState } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { Toaster } from 'react-hot-toast';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
-import { StateContext } from '@/context/StateProvider';
 import randomGenerator from '@/utils/functions/randomGenerator';
 import config from '@/config';
 import PlanSummary from '@/components/dashboard/ui/PlanSummary';
@@ -13,7 +12,7 @@ import useUpdateSession from '@/hook/useUpdateSession';
 const NoPaymentCheckout = ({ plan, user }) => {
   const [isProcessing, setProcessing] = useState(false);
   const [isTermsAgreed, setIsTermsAgreed] = useState(false);
-  const { taxRate } = useContext(StateContext);
+  const taxRate = config.tax_rate;
   const router = useRouter();
   const params = useSearchParams();
   const { updateSession } = useUpdateSession();

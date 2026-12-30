@@ -1,43 +1,17 @@
-import React, { useContext } from 'react';
-import { BsFileEarmark, BsImage, BsLayers } from 'react-icons/bs';
-import { StateContext } from '@/context/StateProvider';
+import React from 'react';
+import { FILE_FORMATS } from '@/config/orderCatalog';
+import { useDispatch, useSelector } from 'react-redux';
+import { toggleFormat } from '@/redux/features/orderSlice';
+import { selectOrder } from '@/redux/orderSelectors';
+import { ORDER_ICONS } from '@/components/newOrder/orderIcons';
 import OptionCard from '@/components/newOrder/ui/OptionCard';
 import TipBox from '@/components/newOrder/ui/TipBox';
 import { useOrderPricing } from '@/components/newOrder/useOrderPricing';
 
 const FormatSlide = () => {
-  const { formats, setFormats, handleSingleValueChange, backgroundColor } =
-    useContext(StateContext);
+  const dispatch = useDispatch();
+  const { formats, backgroundColor } = useSelector(selectOrder);
   const { priceOf } = useOrderPricing();
-
-  const formatOptions = [
-    {
-      label: 'JPEG',
-      value: 'jpeg',
-      Icon: BsImage,
-      description: 'Small files. Best for store and marketplace listings.',
-      badge: 'Most popular',
-    },
-    {
-      label: 'PNG',
-      value: 'png',
-      Icon: BsImage,
-      description: 'Supports transparent backgrounds.',
-    },
-    {
-      label: 'TIFF',
-      value: 'tiff',
-      Icon: BsFileEarmark,
-      description: 'Full quality, best for print.',
-    },
-    {
-      label: 'PSD',
-      value: 'psd',
-      Icon: BsLayers,
-      description: 'Photoshop file with editable layers.',
-      costKey: 'fileFormat',
-    },
-  ];
 
   const needsTransparency =
     backgroundColor === 'transparent' && !formats.png && !formats.psd;
@@ -45,22 +19,16 @@ const FormatSlide = () => {
   return (
     <div>
       <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4'>
-        {formatOptions.map((item) => (
+        {FILE_FORMATS.map((item) => (
           <OptionCard
-            key={item.value}
-            selected={formats[item.value]}
-            onClick={() =>
-              handleSingleValueChange(
-                setFormats,
-                item.value,
-                !formats[item.value]
-              )
-            }
-            Icon={item.Icon}
-            title={item.label}
+            key={item.key}
+            selected={Boolean(formats[item.key])}
+            onClick={() => dispatch(toggleFormat(item.key))}
+            Icon={ORDER_ICONS[item.icon]}
+            title={item.title}
             description={item.description}
             badge={item.badge}
-            price={priceOf(item.costKey)}
+            price={priceOf(item.extra)}
           />
         ))}
       </div>
