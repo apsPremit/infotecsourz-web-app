@@ -1,31 +1,26 @@
-import React, { useContext } from 'react';
-import { BsBoxSeam, BsHouseDoor, BsPerson } from 'react-icons/bs';
-import { IoCarSportOutline } from 'react-icons/io5';
-
-import { StateContext } from '@/context/StateProvider';
+import React from 'react';
+import { ORDER_CATALOG } from '@/config/orderCatalog';
+import { useDispatch, useSelector } from 'react-redux';
+import { setPhotoType } from '@/redux/features/orderSlice';
+import { selectOrder } from '@/redux/orderSelectors';
+import { ORDER_ICONS } from '@/components/newOrder/orderIcons';
 import OptionCard from '@/components/newOrder/ui/OptionCard';
 import TipBox from '@/components/newOrder/ui/TipBox';
 
-const photoTypes = [
-  { value: 'product', title: 'Product photos', Icon: BsBoxSeam },
-  { value: 'model', title: 'Model photos', Icon: BsPerson },
-  { value: 'real_estate', title: 'Real estate photos', Icon: BsHouseDoor },
-  { value: 'car', title: 'Car photos', Icon: IoCarSportOutline },
-];
-
 const TypeSlide = () => {
-  const { photoType, setPhotoType } = useContext(StateContext);
+  const dispatch = useDispatch();
+  const { photoType } = useSelector(selectOrder);
 
   return (
     <>
       <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
-        {photoTypes.map(({ value, title, Icon }) => (
+        {Object.entries(ORDER_CATALOG).map(([value, { title, icon }]) => (
           <OptionCard
             key={value}
             size='lg'
             selected={photoType === value}
-            onClick={() => setPhotoType(value)}
-            Icon={Icon}
+            onClick={() => dispatch(setPhotoType(value))}
+            Icon={ORDER_ICONS[icon]}
             title={title}
           />
         ))}

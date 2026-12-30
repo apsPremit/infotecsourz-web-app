@@ -1,10 +1,13 @@
-import React, { useContext } from 'react';
-import { StateContext } from '@/context/StateProvider';
+import React from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { setOrderName } from '@/redux/features/orderSlice';
+import { selectOrder } from '@/redux/orderSelectors';
 
 const suggestions = ['Summer collection', 'New arrivals', 'Amazon main images'];
 
 const OrderName = () => {
-  const { orderName, setOrderName } = useContext(StateContext);
+  const dispatch = useDispatch();
+  const { orderName } = useSelector(selectOrder);
 
   return (
     <div>
@@ -18,7 +21,7 @@ const OrderName = () => {
         placeholder='e.g. Summer collection – sneakers'
         className='w-full max-w-xl rounded-lg border-2 border-shadow px-3.5 py-2.5 outline-0 focus:border-main'
         onChange={(e) => {
-          setOrderName(e.target.value);
+          dispatch(setOrderName(e.target.value));
         }}
         value={orderName ? orderName : ''}
       />
@@ -30,7 +33,7 @@ const OrderName = () => {
           <button
             key={suggestion}
             type='button'
-            onClick={() => setOrderName(suggestion)}
+            onClick={() => dispatch(setOrderName(suggestion))}
             className='rounded-full border border-dashed border-main/50 px-3 py-1 text-xs text-main hover:bg-main/5'
           >
             {suggestion}

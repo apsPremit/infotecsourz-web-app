@@ -1,15 +1,18 @@
 'use client';
 import config from '@/config';
 import { useAuth } from '@/context/AuthProvider';
-import { StateContext } from '@/context/StateProvider';
+import { setReturnTime } from '@/redux/features/orderSlice';
+import { selectOrder, selectUpload } from '@/redux/orderSelectors';
 import axios from 'axios';
 import { useSession } from 'next-auth/react';
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 
 // Turn around options come from the customer's plan.
 const SpecificationsLeftSide = () => {
-  const { orderName, imageQuantityFromUrl, setReturnTime, returnTime, images } =
-    useContext(StateContext);
+  const dispatch = useDispatch();
+  const { orderName, returnTime } = useSelector(selectOrder);
+  const { imageQuantityFromUrl, images } = useSelector(selectUpload);
   const { userData } = useAuth();
   const session = useSession();
   const accessToken = session?.data?.user?.accessToken;
@@ -66,7 +69,7 @@ const SpecificationsLeftSide = () => {
                 <button
                   key={item}
                   type='button'
-                  onClick={() => setReturnTime(parseInt(item))}
+                  onClick={() => dispatch(setReturnTime(parseInt(item)))}
                   className={`rounded-xl border-2 p-3 text-left transition ${
                     selected
                       ? 'border-main bg-[#f1edff]'

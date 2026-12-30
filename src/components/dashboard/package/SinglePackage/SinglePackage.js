@@ -1,6 +1,5 @@
 'use client';
-import { StateContext } from '../../../../context/StateProvider';
-import React, { useContext, useState } from 'react';
+import React, { useState } from 'react';
 import { IoMdCheckmark } from 'react-icons/io';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import Swal from 'sweetalert2';
@@ -10,7 +9,6 @@ import { useAuth } from '@/context/AuthProvider';
 import Link from 'next/link';
 
 const SinglePackage = ({ plan }) => {
-  const { setSelectedPackage, selectedPackage } = useContext(StateContext);
   const [isShowPricingModal, setShowPricingModal] = useState(false);
   const router = useRouter();
   const { userData } = useAuth();
@@ -74,7 +72,7 @@ const SinglePackage = ({ plan }) => {
             : turn_around_time[0]
         } hours turn around time`
       : null,
-    type === 'pay-as-go' ? '$0.39 to $6.59 per photo' : null,
+    type === 'pay-as-go' ? 'Pay only for the services you pick' : null,
     'All services included',
   ].filter(Boolean);
 
@@ -116,7 +114,7 @@ const SinglePackage = ({ plan }) => {
             </p>
           )}
           {type === 'pay-as-go' && (
-            <p className='mt-1 text-xl font-bold'>$0.39 to $6.59 / photo</p>
+            <p className='mt-1 text-xl font-bold'>Starts from $0.39</p>
           )}
           {title && <p className='mt-1 text-sm text-gray-500'>{title}</p>}
         </div>

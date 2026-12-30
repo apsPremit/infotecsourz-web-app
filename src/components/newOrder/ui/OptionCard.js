@@ -9,6 +9,7 @@ const OptionCard = ({
   title,
   description,
   price,
+  unit = 'photo',
   badge,
   size = 'md',
   disabled = false,
@@ -63,7 +64,7 @@ const OptionCard = ({
             price === 0 ? 'text-emerald-600' : 'text-main'
           }`}
         >
-          {price === 0 ? 'Included' : `+$${price.toFixed(2)} / photo`}
+          {price === 0 ? 'Included' : `+$${price.toFixed(2)} / ${unit}`}
         </span>
       )}
     </button>

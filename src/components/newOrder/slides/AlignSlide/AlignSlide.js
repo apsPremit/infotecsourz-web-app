@@ -1,44 +1,19 @@
-import React, { useContext } from 'react';
+import React from 'react';
 import config from '@/config';
+import { CROP_RATIOS } from '@/config/orderCatalog';
 import InputField from '@/components/shared/InputFiled/InputField';
 import TabButton from '@/components/shared/TabButton/TabButton';
-import { StateContext } from '@/context/StateProvider';
+import { useDispatch, useSelector } from 'react-redux';
+import {
+  setAlignment,
+  toggleCropTab,
+  toggleCustomMargin,
+  toggleOriginalAspect,
+  toggleRatio,
+} from '@/redux/features/orderSlice';
+import { selectOrder } from '@/redux/orderSelectors';
 import SwitchToggle from '@/components/ui/SwitchToggle';
 
-const ratioOptions = [
-  {
-    value: '1/1',
-    name: '1:1',
-    label: 'Square',
-    use: 'Shopify, Amazon, Instagram',
-    w: 46,
-    h: 46,
-  },
-  {
-    value: '2/3',
-    name: '2:3',
-    label: 'Portrait',
-    use: 'Clothing & models',
-    w: 34,
-    h: 50,
-  },
-  {
-    value: '3/2',
-    name: '3:2',
-    label: 'Landscape',
-    use: 'Websites, blogs',
-    w: 54,
-    h: 36,
-  },
-  {
-    value: '16/9',
-    name: '16:9',
-    label: 'Widescreen',
-    use: 'Banners, sliders',
-    w: 60,
-    h: 34,
-  },
-];
 const horizontalAlignOptions = [
   { value: 'left', title: 'Left' },
   { value: 'center', title: 'Center' },
@@ -149,48 +124,14 @@ const FramePreview = ({ alignments, openOptions }) => {
 };
 
 const AlignSlide = () => {
-  const {
-    openOptions,
-    setOpenOptions,
-    handleSingleValueChange,
-    alignments,
-    setAlignments,
-  } = useContext(StateContext);
+  const dispatch = useDispatch();
+  const { openOptions, alignments } = useSelector(selectOrder);
   // The position preview follows NEXT_PUBLIC_SHOW_ORDER_PREVIEW (default on).
   const showPreview = config.show_order_preview;
   const isOriginal = openOptions.isOriginalAspect;
 
-  const toggleCropAndMargin = () => {
-    if (openOptions.isOpenCrop) {
-      setOpenOptions((prevOptions) => ({
-        ...prevOptions,
-        isOpenCrop: false,
-        isOpenMargin: true,
-      }));
-    } else {
-      setOpenOptions((prevOptions) => ({
-        ...prevOptions,
-        isOpenCrop: true,
-        isOpenMargin: false,
-      }));
-    }
-  };
-
-  const handleInputChange = (e, inputName) => {
-    handleSingleValueChange(setAlignments, inputName, e.target.value);
-  };
-
-  // choosing a ratio turns "keep original" off; click it again to clear
-  const chooseRatio = (value) => {
-    handleSingleValueChange(setOpenOptions, 'isOriginalAspect', false);
-    handleSingleValueChange(
-      setAlignments,
-      'ratio',
-      alignments.ratio === value ? null : value
-    );
-  };
-  const chooseOriginal = () =>
-    handleSingleValueChange(setOpenOptions, 'isOriginalAspect', !isOriginal);
+  const handleAlignment = (name, value) =>
+    dispatch(setAlignment({ name, value }));
 
   return (
     <div
@@ -203,7 +144,7 @@ const AlignSlide = () => {
           <TabButton
             title='Crop'
             id={1}
-            event={toggleCropAndMargin}
+            event={() => dispatch(toggleCropTab())}
             isActive={openOptions['isOpenCrop']}
             padding_x='2'
             padding_y='1'
@@ -212,7 +153,7 @@ const AlignSlide = () => {
           <TabButton
             title='Margin'
             id={2}
-            event={toggleCropAndMargin}
+            event={() => dispatch(toggleCropTab())}
             isActive={openOptions['isOpenMargin']}
             padding_x='2'
             padding_y='1'
@@ -224,17 +165,23 @@ const AlignSlide = () => {
           <div className='mt-5'>
             <p className='mb-2 text-sm font-semibold'>Aspect ratio</p>
             <div className='grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5'>
-              {ratioOptions.map((item) => (
-                <RatioCard
-                  key={item.value}
-                  selected={!isOriginal && alignments.ratio === item.value}
-                  onClick={() => chooseRatio(item.value)}
-                  {...item}
-                />
-              ))}
+              {CROP_RATIOS.map(
+                ({ key, title, label, description, preview }) => (
+                  <RatioCard
+                    key={key}
+                    selected={!isOriginal && alignments.ratio === key}
+                    onClick={() => dispatch(toggleRatio(key))}
+                    name={title}
+                    label={label}
+                    use={description}
+                    w={preview[0]}
+                    h={preview[1]}
+                  />
+                )
+              )}
               <RatioCard
                 selected={isOriginal}
-                onClick={chooseOriginal}
+                onClick={() => dispatch(toggleOriginalAspect())}
                 name='Original'
                 label='Keep as shot'
                 use='No cropping'
@@ -254,11 +201,7 @@ const AlignSlide = () => {
                   value={alignments.horizontalAlignment}
                   disabled={isOriginal}
                   onChange={(value) =>
-                    handleSingleValueChange(
-                      setAlignments,
-                      'horizontalAlignment',
-                      value
-                    )
+                    handleAlignment('horizontalAlignment', value)
                   }
                 />
               </div>
@@ -269,11 +212,7 @@ const AlignSlide = () => {
                   value={alignments.verticalAlignment}
                   disabled={isOriginal}
                   onChange={(value) =>
-                    handleSingleValueChange(
-                      setAlignments,
-                      'verticalAlignment',
-                      value
-                    )
+                    handleAlignment('verticalAlignment', value)
                   }
                 />
               </div>
@@ -290,9 +229,9 @@ const AlignSlide = () => {
             <div className='mb-5 mt-5 max-w-xs'>
               <InputField
                 disabled={openOptions['isOpenCustomMargin']}
-                event={(e) => handleInputChange(e, 'marginOverall')}
+                event={(e) => handleAlignment('marginOverall', e.target.value)}
                 label='Overall margin'
-                valueField='marginOverall'
+                value={alignments.marginOverall}
               />
               <p className='mt-1.5 text-xs text-gray-400'>
                 Most stores use 5–10%, so products don&apos;t touch the edge.
@@ -301,13 +240,7 @@ const AlignSlide = () => {
             {/* custom margin  */}
             <div>
               <SwitchToggle
-                toggler={() =>
-                  handleSingleValueChange(
-                    setOpenOptions,
-                    'isOpenCustomMargin',
-                    !openOptions['isOpenCustomMargin']
-                  )
-                }
+                toggler={() => dispatch(toggleCustomMargin())}
                 isChecked={openOptions.isOpenCustomMargin}
                 label='Use custom margin'
               />
@@ -319,29 +252,33 @@ const AlignSlide = () => {
                 <div>
                   <InputField
                     label='Top'
-                    event={(e) => handleInputChange(e, 'marginTop')}
-                    valueField='marginTop'
+                    event={(e) => handleAlignment('marginTop', e.target.value)}
+                    value={alignments.marginTop}
                   />
                 </div>
                 <div>
                   <InputField
                     label='Bottom'
-                    event={(e) => handleInputChange(e, 'marginBottom')}
-                    valueField='marginBottom'
+                    event={(e) =>
+                      handleAlignment('marginBottom', e.target.value)
+                    }
+                    value={alignments.marginBottom}
                   />
                 </div>
                 <div>
                   <InputField
                     label='Left'
-                    event={(e) => handleInputChange(e, 'marginLeft')}
-                    valueField='marginLeft'
+                    event={(e) => handleAlignment('marginLeft', e.target.value)}
+                    value={alignments.marginLeft}
                   />
                 </div>
                 <div>
                   <InputField
                     label='Right'
-                    event={(e) => handleInputChange(e, 'marginRight')}
-                    valueField='marginRight'
+                    event={(e) =>
+                      handleAlignment('marginRight', e.target.value)
+                    }
+                    value={alignments.marginRight}
                   />
                 </div>
               </div>

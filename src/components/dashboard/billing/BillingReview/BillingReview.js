@@ -1,12 +1,24 @@
 'use client';
-import React, { useContext } from 'react';
+import React from 'react';
 import { useRouter } from 'next/navigation';
-import { StateContext } from '@/context/StateProvider';
+import { useDispatch, useSelector } from 'react-redux';
+import { setCurrentSlide } from '@/redux/features/orderSlice';
 import {
-  PHOTO_TYPE_LABELS,
+  selectOrder,
+  selectPhotoRequirements,
+  selectUpload,
+} from '@/redux/orderSelectors';
+import {
   BACKGROUND_LABELS,
   PLATFORM_LABELS,
 } from '@/utils/functions/orderLabels';
+import { photoTypeLabel } from '@/utils/functions/photoTypeLabel';
+import {
+  BACKGROUND_STEP,
+  CROP_STEP,
+  PLATFORM_STEP,
+  isStepHidden,
+} from '@/components/newOrder/stepConfig';
 import { serviceLabel } from '@/utils/functions/serviceLabels';
 
 const asList = (value) =>
@@ -24,22 +36,30 @@ const Row = ({ label, value }) => (
 // Everything the customer chose, grouped. Edit takes them back to that step.
 const BillingReview = () => {
   const router = useRouter();
+  const dispatch = useDispatch();
   const {
-    setCurrentSlide,
     photoType,
     orderName,
-    photoRequirements,
     openOptions,
     returnTime,
+    productDetailsDescription,
+  } = useSelector(selectOrder);
+  const photoRequirements = useSelector(selectPhotoRequirements);
+  const {
     uploadedImageCount,
     imageQuantityFromUrl,
     images,
     instructionSource,
-    productDetailsDescription,
-  } = useContext(StateContext);
+  } = useSelector(selectUpload);
 
-  const { formats, platforms, background_color, alignments, additional } =
-    photoRequirements || {};
+  const {
+    formats,
+    platforms,
+    background_color,
+    alignments,
+    additional,
+    staging_rooms,
+  } = photoRequirements || {};
   const totalPhotos =
     uploadedImageCount < 1 ? imageQuantityFromUrl : images?.length;
 
@@ -55,7 +75,7 @@ const BillingReview = () => {
         .join(' · ');
 
   const goToStep = (step) => {
-    setCurrentSlide(step);
+    dispatch(setCurrentSlide(step));
     router.push('/dashboard/new_order');
   };
 
@@ -65,7 +85,7 @@ const BillingReview = () => {
       step: 1,
       rows: [
         ['Name', orderName],
-        ['Photo type', PHOTO_TYPE_LABELS[photoType] || photoType],
+        ['Photo type', photoTypeLabel(photoType)],
         ['Photos', totalPhotos],
       ],
     },
@@ -79,15 +99,18 @@ const BillingReview = () => {
             .map((key) => key.toUpperCase())
             .join(', '),
         ],
-        ['Background', BACKGROUND_LABELS[background_color] || background_color],
-        [
+        !isStepHidden(photoType, BACKGROUND_STEP) && [
+          'Background',
+          BACKGROUND_LABELS[background_color] || background_color,
+        ],
+        !isStepHidden(photoType, PLATFORM_STEP) && [
           'Sells on',
           asList(platforms)
             .map((key) => PLATFORM_LABELS[key] || key)
             .join(', '),
         ],
-        ['Crop', crop],
-      ],
+        !isStepHidden(photoType, CROP_STEP) && ['Crop', crop],
+      ].filter(Boolean),
     },
     {
       title: 'Services',
@@ -96,10 +119,13 @@ const BillingReview = () => {
         [
           'Final touch',
           asList(additional).length
-            ? asList(additional).map(serviceLabel).join(', ')
+            ? asList(additional)
+                .map((key) => serviceLabel(key, photoType))
+                .join(', ')
             : 'None selected',
         ],
-      ],
+        staging_rooms && ['Rooms to stage', staging_rooms],
+      ].filter(Boolean),
     },
   ];
 

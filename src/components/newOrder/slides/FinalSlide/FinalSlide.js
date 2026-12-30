@@ -1,211 +1,74 @@
-import React, { useContext } from 'react';
+import React from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { setStagingRooms, toggleService } from '@/redux/features/orderSlice';
 import {
-  BsBoundingBox,
-  BsBrush,
-  BsDroplet,
-  BsEmojiSmile,
-  BsEye,
-  BsLayers,
-  BsMagic,
-  BsPalette,
-  BsPerson,
-  BsScissors,
-  BsStars,
-  BsSun,
-} from 'react-icons/bs';
-import { StateContext } from '@/context/StateProvider';
+  selectOrder,
+  selectRoomService,
+  selectSelectedServices,
+  selectStagingCost,
+} from '@/redux/orderSelectors';
 import OptionCard from '@/components/newOrder/ui/OptionCard';
 import TipBox from '@/components/newOrder/ui/TipBox';
+import { ORDER_ICONS } from '@/components/newOrder/orderIcons';
 import { useOrderPricing } from '@/components/newOrder/useOrderPricing';
-
-// costKey = key in the price list of StateProvider (no key = no extra price)
-const productFinalOptions = [
-  {
-    value: 'basicClipping',
-    title: 'Basic clipping path',
-    Icon: BsScissors,
-    costKey: 'clipping',
-    description: 'Clean cut-out around a single product.',
-  },
-  {
-    value: 'multipleClipping',
-    title: 'Multiple clipping path',
-    Icon: BsLayers,
-    costKey: 'clipping',
-    description:
-      'Separate paths for each part, so colors can be edited one by one.',
-  },
-  {
-    value: 'masking',
-    title: 'Keep mask',
-    Icon: BsLayers,
-    costKey: 'masking',
-    description: 'Soft edges kept for fur or see-through items.',
-  },
-  {
-    value: 'naturalShadow',
-    title: 'Natural shadow',
-    Icon: BsSun,
-    costKey: 'shadow',
-    description:
-      "A soft shadow under the product so it doesn't look like it floats.",
-  },
-  {
-    value: 'reflectionShadow',
-    title: 'Reflection shadow',
-    Icon: BsDroplet,
-    costKey: 'reflection',
-    description: 'A mirror reflection under the product, like a glossy table.',
-  },
-  {
-    value: 'ghostMannequin',
-    title: 'Ghost mannequin',
-    Icon: BsBoundingBox,
-    costKey: 'ghostMannequin',
-    description: 'Removes the mannequin so clothes look worn but empty.',
-  },
-  {
-    value: 'productRetouching',
-    title: 'Product retouching',
-    Icon: BsMagic,
-    costKey: 'productRetouching',
-    description: 'Removes dust, scratches and reflections.',
-  },
-  {
-    value: 'colorCorrection',
-    title: 'Color correction',
-    Icon: BsPalette,
-    costKey: 'colorCorrection',
-    description: 'True-to-life colors, so fewer returns for color mismatch.',
-  },
-  {
-    value: 'colorVariant',
-    title: 'Color variant',
-    Icon: BsPalette,
-    costKey: 'colorVariant',
-    description: 'Make the same photo in your other colors.',
-  },
-];
-
-const modelFinalOptions = [
-  {
-    value: 'beautyMakeup',
-    title: 'Beauty Makeup Retouching',
-    Icon: BsStars,
-    costKey: 'beautyMakeup',
-    description: 'Even skin tone and polished makeup.',
-  },
-  {
-    value: 'bodyShaping',
-    title: 'Body shaping',
-    Icon: BsPerson,
-    costKey: 'bodyShaping',
-    description: 'Subtle, natural-looking shaping.',
-  },
-  {
-    value: 'clipping',
-    title: 'Clipping path',
-    Icon: BsScissors,
-    costKey: 'clipping',
-    description: 'Clean cut-out around the model.',
-  },
-  {
-    value: 'clothFixing',
-    title: 'Cloth fixing',
-    Icon: BsBoundingBox,
-    costKey: 'clothFixing',
-    description: 'Removes creases, lint and pins.',
-  },
-  {
-    value: 'colorCorrection',
-    title: 'Color correction',
-    Icon: BsPalette,
-    description: 'True-to-life colors.',
-  },
-  {
-    value: 'hairFixing',
-    title: 'Hair fixing',
-    Icon: BsBrush,
-    costKey: 'hairFixing',
-    description: 'Tames flyaway hair and fills gaps.',
-  },
-  {
-    value: 'masking',
-    title: 'Masking',
-    Icon: BsLayers,
-    costKey: 'masking',
-    description: 'Keeps fine hair detail when the background changes.',
-  },
-  {
-    value: 'noiseRemove',
-    title: 'Noise remove',
-    Icon: BsMagic,
-    description: 'Reduces grain from low-light photos.',
-  },
-  {
-    value: 'pimplesRemove',
-    title: 'Pimples, blemishes remove',
-    Icon: BsMagic,
-    costKey: 'pimplesRemove',
-    description: 'Removes spots while keeping natural skin texture.',
-  },
-  {
-    value: 'redEyeFixing',
-    title: 'Eye Retouching',
-    Icon: BsEye,
-    costKey: 'redEyeFixing',
-    description: 'Removes red-eye and brightens eyes.',
-  },
-  {
-    value: 'teethRetouching',
-    title: 'Teeth retouching',
-    Icon: BsEmojiSmile,
-    costKey: 'teethRetouching',
-    description: 'Natural whitening.',
-  },
-  {
-    value: 'wrinklesRemove',
-    title: 'Wrinkles remove',
-    Icon: BsMagic,
-    costKey: 'wrinklesRemove',
-    description: 'Softens wrinkles on skin and clothes.',
-  },
-];
+import { getActiveServices } from '@/utils/order/orderPricing';
 
 const FinalSlide = () => {
-  const {
-    productFinalSpecs,
-    setProductFinalSpecs,
-    handleSingleValueChange,
-    modelFinalSpecs,
-    setModelFinalSpecs,
-    photoType,
-  } = useContext(StateContext);
-  const { priceOf } = useOrderPricing();
-
-  // Real estate and car orders use the product services.
-  const isProduct = photoType !== 'model';
-  const options = isProduct ? productFinalOptions : modelFinalOptions;
-  const specs = isProduct ? productFinalSpecs : modelFinalSpecs;
-  const setSpecs = isProduct ? setProductFinalSpecs : setModelFinalSpecs;
+  const dispatch = useDispatch();
+  const { photoType, stagingRooms } = useSelector(selectOrder);
+  const selectedServices = useSelector(selectSelectedServices);
+  const roomService = useSelector(selectRoomService);
+  const stagingCost = useSelector(selectStagingCost);
+  const { isPayAsGo, priceOf } = useOrderPricing();
 
   return (
     <div>
       <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3'>
-        {options.map((item) => (
+        {getActiveServices(photoType).map((service) => (
           <OptionCard
-            key={item.value}
-            selected={Boolean(specs[item.value])}
-            onClick={() =>
-              handleSingleValueChange(setSpecs, item.value, !specs[item.value])
-            }
-            Icon={item.Icon}
-            title={item.title}
-            description={item.description}
-            price={priceOf(item.costKey)}
+            key={service.key}
+            selected={Boolean(selectedServices[service.key])}
+            onClick={() => dispatch(toggleService(service.key))}
+            Icon={ORDER_ICONS[service.icon]}
+            title={service.title}
+            description={service.description}
+            price={priceOf(service.key)}
+            unit={service.unit}
           />
         ))}
       </div>
+      {roomService && (
+        <div className='mt-4 flex flex-wrap items-center justify-between gap-4 rounded-xl border-2 border-main bg-main/5 p-4'>
+          <label htmlFor='staging_rooms'>
+            <span className='block text-sm font-semibold'>
+              How many rooms should we stage?
+            </span>
+            <span className='block text-xs leading-5 text-gray-500'>
+              Tell us which rooms in your instructions later.
+            </span>
+          </label>
+          <div className='flex items-center gap-3'>
+            <input
+              id='staging_rooms'
+              type='text'
+              inputMode='numeric'
+              value={stagingRooms}
+              onChange={(e) =>
+                dispatch(
+                  setStagingRooms(e.target.value.replace(/\D/g, '').slice(0, 3))
+                )
+              }
+              className='w-20 rounded-lg border-2 border-shadow bg-white px-3 py-2 text-center text-sm font-semibold outline-0 focus:border-main'
+            />
+            {isPayAsGo && (
+              <span className='text-sm font-semibold text-main'>
+                ${roomService.price.toFixed(2)} × {Number(stagingRooms)} = $
+                {stagingCost.toFixed(2)}
+              </span>
+            )}
+          </div>
+        </div>
+      )}
       <TipBox>
         <b>Next:</b> you&apos;ll upload your photos, then review and confirm
         your order.

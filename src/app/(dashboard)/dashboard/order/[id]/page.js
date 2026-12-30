@@ -7,6 +7,11 @@ import { authOptions } from '@/app/api/auth/[...nextauth]/route';
 import StatusPill from '@/components/dashboard/ui/StatusPill';
 import OrderDetailActions from '@/components/dashboard/order/OrderDetailActions';
 import { photoTypeLabel } from '@/utils/functions/photoTypeLabel';
+import {
+  BACKGROUND_STEP,
+  PLATFORM_STEP,
+  isStepHidden,
+} from '@/components/newOrder/stepConfig';
 import { serviceLabel } from '@/utils/functions/serviceLabels';
 import {
   BACKGROUND_LABELS,
@@ -100,8 +105,18 @@ const OrderDetails = async ({ params }) => {
     delivered_file_url,
   } = orderInfo;
 
-  const { formats, additional, background_color, platforms, alignments } =
-    orderInfo.requirements || {};
+  const {
+    formats,
+    additional,
+    background_color,
+    platforms,
+    alignments,
+    staging_rooms,
+  } = orderInfo.requirements || {};
+  // Older real estate and car orders did choose platforms (and a background),
+  // so those rows are only hidden when nothing was chosen.
+  const hidesRow = (step) =>
+    isStepHidden(photo_type, step) && !platforms?.length;
   const { name, email } = orderInfo.user || {};
   const { subtotal, tax_rate, total_amount, tax_total } =
     orderInfo.transaction || {};
@@ -214,20 +229,33 @@ const OrderDetails = async ({ params }) => {
               <Row label='Format'>
                 <Chips items={formats?.map((f) => String(f).toUpperCase())} />
               </Row>
-              <Row label='Background'>
-                {BACKGROUND_LABELS[background_color] || background_color}
-              </Row>
-              <Row label='Sells on'>
-                <Chips items={platforms?.map((p) => PLATFORM_LABELS[p] || p)} />
-              </Row>
+              {!hidesRow(BACKGROUND_STEP) && (
+                <Row label='Background'>
+                  {BACKGROUND_LABELS[background_color] || background_color}
+                </Row>
+              )}
+              {!hidesRow(PLATFORM_STEP) && (
+                <Row label='Sells on'>
+                  <Chips
+                    items={platforms?.map((p) => PLATFORM_LABELS[p] || p)}
+                  />
+                </Row>
+              )}
               <Row label='Crop'>
                 {alignments?.ratio
                   ? String(alignments.ratio).replace('/', ':')
                   : ''}
               </Row>
               <Row label='Services'>
-                <Chips items={additional?.map(serviceLabel)} />
+                <Chips
+                  items={additional?.map((key) =>
+                    serviceLabel(key, photo_type)
+                  )}
+                />
               </Row>
+              {staging_rooms > 0 && (
+                <Row label='Rooms to stage'>{staging_rooms}</Row>
+              )}
             </dl>
           </Card>
 
