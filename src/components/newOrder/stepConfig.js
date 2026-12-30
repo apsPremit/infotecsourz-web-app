@@ -1,4 +1,11 @@
-import { ORDER_CATALOG, TURNAROUND_PRICES } from '@/config/orderCatalog';
+import {
+  BACKGROUNDS,
+  CROP_RATIOS,
+  FILE_FORMATS,
+  ORDER_CATALOG,
+  PLATFORMS,
+  TURNAROUND_PRICES,
+} from '@/config/orderCatalog';
 import { checkCatalog } from '@/utils/order/checkCatalog';
 import { ORDER_ICONS } from './orderIcons';
 
@@ -61,6 +68,7 @@ export const NEW_ORDER_STEPS = [
 checkCatalog(ORDER_CATALOG, TURNAROUND_PRICES, {
   stepKeys: NEW_ORDER_STEPS.map(({ key }) => key),
   iconNames: Object.keys(ORDER_ICONS),
+  optionLists: { FILE_FORMATS, BACKGROUNDS, PLATFORMS, CROP_RATIOS },
 });
 
 export const BACKGROUND_STEP = 'background';
@@ -114,7 +122,11 @@ export const getStepHint = (step, state) => {
         ? ''
         : 'Pick at least one format';
     case 4:
-      return state.backgroundColor ? '' : 'Choose a background to continue';
+      if (!state.backgroundColor) return 'Choose a background to continue';
+      // an order without a color can't be saved
+      return state.backgroundColor === 'custom' && !state.customBackground
+        ? 'Pick a color to continue'
+        : '';
     case 5:
       return Object.values(state.platforms).some(Boolean)
         ? ''

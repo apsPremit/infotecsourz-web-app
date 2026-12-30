@@ -9,7 +9,7 @@ const nameOf = ({ title, summaryTitle, priceListTitle }) =>
 const toRows = (items) =>
   items.map((item) => [nameOf(item), item.price, item.unit]);
 
-// "File naming, PSD format and resizing"
+// "PSD format, resizing and background"
 const toSentence = (extras) => {
   const names = extras.map(nameOf).map((name, index) =>
     // keep capitals at the start and in names such as PSD

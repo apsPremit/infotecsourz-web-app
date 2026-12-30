@@ -1,12 +1,15 @@
-import React, { useContext } from 'react';
+import React from 'react';
 import { ORDER_CATALOG } from '@/config/orderCatalog';
-import { StateContext } from '@/context/StateProvider';
+import { useDispatch, useSelector } from 'react-redux';
+import { setPhotoType } from '@/redux/features/orderSlice';
+import { selectOrder } from '@/redux/orderSelectors';
 import { ORDER_ICONS } from '@/components/newOrder/orderIcons';
 import OptionCard from '@/components/newOrder/ui/OptionCard';
 import TipBox from '@/components/newOrder/ui/TipBox';
 
 const TypeSlide = () => {
-  const { photoType, setPhotoType } = useContext(StateContext);
+  const dispatch = useDispatch();
+  const { photoType } = useSelector(selectOrder);
 
   return (
     <>
@@ -16,7 +19,7 @@ const TypeSlide = () => {
             key={value}
             size='lg'
             selected={photoType === value}
-            onClick={() => setPhotoType(value)}
+            onClick={() => dispatch(setPhotoType(value))}
             Icon={ORDER_ICONS[icon]}
             title={title}
           />

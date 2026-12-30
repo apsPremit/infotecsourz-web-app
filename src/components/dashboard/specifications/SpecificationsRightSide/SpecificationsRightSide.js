@@ -1,25 +1,25 @@
 'use client';
 import config from '@/config';
-import { StateContext } from '@/context/StateProvider';
+import {
+  ifSameVisit,
+  setInstructionSource,
+} from '@/redux/features/uploadSlice';
+import { setProductDetailsDescription } from '@/redux/features/orderSlice';
+import { selectOrder, selectUpload } from '@/redux/orderSelectors';
 import axios from 'axios';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
-import React, { useContext, useState } from 'react';
+import React, { useState } from 'react';
 import toast from 'react-hot-toast';
 import { BsUpload } from 'react-icons/bs';
 import { ImSpinner2 } from 'react-icons/im';
+import { useDispatch, useSelector } from 'react-redux';
 import styles from '@/app/styles.module.css';
 
 const SpecificationsRightSide = () => {
-  const {
-    productDetailsDescription,
-    orderId,
-    hasInstructions,
-    setProductDetailsDescription,
-    instructionSource,
-    setInstructionSource,
-    returnTime,
-  } = useContext(StateContext);
+  const dispatch = useDispatch();
+  const { productDetailsDescription, returnTime } = useSelector(selectOrder);
+  const { orderId, instructionSource, visit } = useSelector(selectUpload);
   const [isUploading, setUploading] = useState(false);
   const [fileNames, setFileNames] = useState([]);
   const router = useRouter();
@@ -48,7 +48,12 @@ const SpecificationsRightSide = () => {
 
       setUploading(false);
       if (result.success) {
-        setInstructionSource(result.data.instruction_source);
+        dispatch(
+          ifSameVisit(
+            visit,
+            setInstructionSource(result.data.instruction_source)
+          )
+        );
         setFileNames(selectedFileArray.map((file) => file.name));
       }
       toast.success('upload successful');
@@ -72,7 +77,9 @@ const SpecificationsRightSide = () => {
           </span>
           <textarea
             defaultValue={productDetailsDescription}
-            onBlur={(e) => setProductDetailsDescription(e.target.value)}
+            onBlur={(e) =>
+              dispatch(setProductDetailsDescription(e.target.value))
+            }
             rows={4}
             placeholder='For example: keep the shadow soft, remove the background clutter, brighten the colors.'
             className='w-full rounded-lg border border-gray-300 px-4 py-3 text-sm text-black outline-0 focus:border-main focus:ring-2 focus:ring-[#f1edff]'
@@ -106,7 +113,6 @@ const SpecificationsRightSide = () => {
             type='file'
             multiple
             name='instructions'
-            disabled={hasInstructions}
             className='hidden disabled:cursor-not-allowed'
           />
         </label>

@@ -1,6 +1,16 @@
 'use client';
-import React, { useContext } from 'react';
-import { StateContext } from '@/context/StateProvider';
+import React from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { setCurrentSlide } from '@/redux/features/orderSlice';
+import {
+  selectCostLines,
+  selectOrder,
+  selectPhotoRequirements,
+  selectPhotoTotalCost,
+  selectRoomService,
+  selectSelectedServices,
+  selectStagingCost,
+} from '@/redux/orderSelectors';
 import { useAuth } from '@/context/AuthProvider';
 
 import {
@@ -15,24 +25,23 @@ const trueKeys = (obj) => Object.keys(obj).filter((key) => obj[key]);
 // Live "Your order" panel: fills in as the customer chooses.
 // Shown only when NEXT_PUBLIC_SHOW_ORDER_PREVIEW is not "false".
 const OrderSummary = () => {
+  const dispatch = useDispatch();
   const {
     currentSlide,
-    setCurrentSlide,
     photoType,
     orderName,
-    formats,
     backgroundColor,
     customBackground,
-    platforms,
     alignments,
     openOptions,
-    selectedServices,
-    costLines,
-    photoTotalCost,
-    roomService,
     stagingRooms,
-    stagingCost,
-  } = useContext(StateContext);
+  } = useSelector(selectOrder);
+  const photoRequirements = useSelector(selectPhotoRequirements);
+  const selectedServices = useSelector(selectSelectedServices);
+  const costLines = useSelector(selectCostLines);
+  const photoTotalCost = useSelector(selectPhotoTotalCost);
+  const roomService = useSelector(selectRoomService);
+  const stagingCost = useSelector(selectStagingCost);
   const { userData } = useAuth();
   const subscription = userData?.subscription;
   const isPayAsGo = subscription?.plan_type === 'pay-as-go';
@@ -60,7 +69,7 @@ const OrderSummary = () => {
     {
       step: 3,
       label: 'Format',
-      value: trueKeys(formats)
+      value: photoRequirements.formats
         .map((key) => key.toUpperCase())
         .join(', '),
     },
@@ -76,7 +85,7 @@ const OrderSummary = () => {
     {
       step: 5,
       label: 'Sells on',
-      value: trueKeys(platforms)
+      value: photoRequirements.platforms
         .map((key) => PLATFORM_LABELS[key] || key)
         .join(', '),
     },
@@ -111,7 +120,7 @@ const OrderSummary = () => {
                   {row.step < currentSlide && (
                     <button
                       type='button'
-                      onClick={() => setCurrentSlide(row.step)}
+                      onClick={() => dispatch(setCurrentSlide(row.step))}
                       className='ml-2 text-xs font-semibold text-main hover:underline'
                     >
                       Edit

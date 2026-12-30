@@ -1,9 +1,8 @@
 import { PayPalButtons, PayPalScriptProvider } from '@paypal/react-paypal-js';
-import { useContext, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { ImSpinner2 } from 'react-icons/im';
 import { useRouter } from 'next/navigation';
-import { StateContext } from '@/context/StateProvider';
 import { useAuth } from '@/context/AuthProvider';
 import config from '@/config';
 import axios from 'axios';

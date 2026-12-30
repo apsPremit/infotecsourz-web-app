@@ -1,7 +1,16 @@
 'use client';
 import BillingReview from '../BillingReview/BillingReview';
-import React, { useContext, useState } from 'react';
-import { StateContext } from '../../../../context/StateProvider';
+import React, { useState } from 'react';
+import { useSelector } from 'react-redux';
+import config from '@/config';
+import { useOrderPricing } from '@/components/newOrder/useOrderPricing';
+import {
+  selectOrder,
+  selectPhotoRequirements,
+  selectRoomService,
+  selectStagingCost,
+  selectUpload,
+} from '@/redux/orderSelectors';
 import PaypalCheckoutButtons from '../PaypalCheckoutButtons/PaypalCheckoutButtons';
 import OrderConfirmButton from '../OrderConfirmButton/OrderConfirmButton';
 import Link from 'next/link';
@@ -16,24 +25,25 @@ import { useRouter } from 'next/navigation';
 const BillingPage = () => {
   const router = useRouter();
   const {
-    uploadedImageCount,
-    perPhotoCost,
-    roomService,
-    stagingRooms,
-    stagingCost,
     photoType,
-    imageQuantityFromUrl,
-    taxRate,
+    orderName,
+    stagingRooms,
+    returnTime,
     productDetailsDescription,
+  } = useSelector(selectOrder);
+  const photoRequirements = useSelector(selectPhotoRequirements);
+  const roomService = useSelector(selectRoomService);
+  const stagingCost = useSelector(selectStagingCost);
+  const { isPayAsGo, perPhotoCost } = useOrderPricing();
+  const {
+    uploadedImageCount,
+    imageQuantityFromUrl,
     fileUrl,
     imageSource,
-    orderName,
-    returnTime,
     instructionSource,
-    photoRequirements,
     orderId,
     images,
-  } = useContext(StateContext);
+  } = useSelector(selectUpload);
   const [coupon, setCoupon] = useState(null);
   const [isAppliedCoupon, setAppliedCoupon] = useState(false);
   const [applyCoupon] = useApplyCouponMutation();
@@ -49,9 +59,9 @@ const BillingPage = () => {
   const { plan_name, remaining_credit, price, photos, facilities } =
     userData?.subscription || {};
 
+  const taxRate = config.tax_rate;
   let totalPhotos =
     uploadedImageCount < 1 ? imageQuantityFromUrl : images?.length;
-  const isPayAsGo = userData?.subscription?.plan_type === 'pay-as-go';
   // Virtual staging is charged per room, on top of the per-photo price.
   const roomsTotal = isPayAsGo ? stagingCost : 0;
   let subTotal = totalPhotos * perPhotoCost + roomsTotal;

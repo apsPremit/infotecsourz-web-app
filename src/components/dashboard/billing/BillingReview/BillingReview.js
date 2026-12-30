@@ -1,7 +1,13 @@
 'use client';
-import React, { useContext } from 'react';
+import React from 'react';
 import { useRouter } from 'next/navigation';
-import { StateContext } from '@/context/StateProvider';
+import { useDispatch, useSelector } from 'react-redux';
+import { setCurrentSlide } from '@/redux/features/orderSlice';
+import {
+  selectOrder,
+  selectPhotoRequirements,
+  selectUpload,
+} from '@/redux/orderSelectors';
 import {
   BACKGROUND_LABELS,
   PLATFORM_LABELS,
@@ -30,19 +36,21 @@ const Row = ({ label, value }) => (
 // Everything the customer chose, grouped. Edit takes them back to that step.
 const BillingReview = () => {
   const router = useRouter();
+  const dispatch = useDispatch();
   const {
-    setCurrentSlide,
     photoType,
     orderName,
-    photoRequirements,
     openOptions,
     returnTime,
+    productDetailsDescription,
+  } = useSelector(selectOrder);
+  const photoRequirements = useSelector(selectPhotoRequirements);
+  const {
     uploadedImageCount,
     imageQuantityFromUrl,
     images,
     instructionSource,
-    productDetailsDescription,
-  } = useContext(StateContext);
+  } = useSelector(selectUpload);
 
   const {
     formats,
@@ -67,7 +75,7 @@ const BillingReview = () => {
         .join(' · ');
 
   const goToStep = (step) => {
-    setCurrentSlide(step);
+    dispatch(setCurrentSlide(step));
     router.push('/dashboard/new_order');
   };
 

@@ -1,6 +1,6 @@
 // These steps are needed for every order, so they can't be hidden.
 const REQUIRED_STEPS = ['type', 'name', 'format', 'final'];
-const EXTRA_KEYS = ['fileName', 'psd', 'resizing', 'background'];
+const EXTRA_KEYS = ['psd', 'resizing', 'background'];
 
 const isPrice = (price) => Number.isFinite(price) && price >= 0;
 
@@ -8,7 +8,7 @@ const isPrice = (price) => Number.isFinite(price) && price >= 0;
 export const checkCatalog = (
   catalog,
   turnaroundPrices,
-  { stepKeys, iconNames }
+  { stepKeys, iconNames, optionLists }
 ) => {
   const problems = [];
   const check = (ok, message) => ok || problems.push(message);
@@ -16,6 +16,24 @@ export const checkCatalog = (
   Object.entries(turnaroundPrices).forEach(([hours, price]) =>
     check(isPrice(price), `TURNAROUND_PRICES: ${hours} needs a price`)
   );
+
+  Object.entries(optionLists).forEach(([list, options]) => {
+    const keys = options.map(({ key }) => key);
+    options.forEach(({ key, title, icon, extra }, index) => {
+      const name = `${list}.${key}`;
+      check(key && title, `${name}: key and title are needed`);
+      check(keys.indexOf(key) === index, `${name}: key is repeated`);
+      // crop ratios are drawn, so they have no icon
+      check(
+        !icon || iconNames.includes(icon),
+        `${name}: icon "${icon}" doesn't exist`
+      );
+      check(
+        !extra || EXTRA_KEYS.includes(extra),
+        `${name}: extra "${extra}" doesn't exist`
+      );
+    });
+  });
 
   Object.entries(catalog).forEach(([type, item]) => {
     const { title, label, icon, steps, extras, services } = item;

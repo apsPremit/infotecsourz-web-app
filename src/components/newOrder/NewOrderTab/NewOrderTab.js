@@ -1,12 +1,15 @@
 'use client';
-import React, { useContext } from 'react';
+import React from 'react';
 import { BsCheckLg } from 'react-icons/bs';
-import { StateContext } from '@/context/StateProvider';
+import { useDispatch, useSelector } from 'react-redux';
+import { setCurrentSlide } from '@/redux/features/orderSlice';
+import { selectOrder } from '@/redux/orderSelectors';
 import { getOrderSteps } from '../stepConfig';
 
 // Progress bar: finished steps get a check mark and can be clicked to go back.
 const NewOrderTab = () => {
-  const { currentSlide, setCurrentSlide, photoType } = useContext(StateContext);
+  const dispatch = useDispatch();
+  const { currentSlide, photoType } = useSelector(selectOrder);
 
   return (
     <nav aria-label='Order steps'>
@@ -19,7 +22,7 @@ const NewOrderTab = () => {
               <button
                 type='button'
                 disabled={!done}
-                onClick={() => setCurrentSlide(step.id)}
+                onClick={() => dispatch(setCurrentSlide(step.id))}
                 aria-current={current ? 'step' : undefined}
                 className='flex w-full flex-col gap-2 text-left disabled:cursor-default'
               >

@@ -8,6 +8,8 @@
 //   its proper name.
 // - Rename a service: edit `title`, and the other titles below if it has them.
 //   Never change `key`, because saved orders use it.
+// - Formats, backgrounds, marketplaces and crop ratios: edit the lists below.
+//   Never change their `key` either.
 // - Hide a step: remove it from that type's `steps`. Only background, platform
 //   and crop can be hidden.
 // Then run `node scripts/sync-catalog.mjs` in infotecsourz-web-app.
@@ -25,7 +27,6 @@
 // Extra prices most photo types share. A type can override any of them.
 // `step` is where the customer chooses it. If that step is hidden, it is free.
 const EXTRAS = {
-  fileName: { title: 'File naming', price: 0.3, step: 'name' },
   psd: {
     title: 'PSD file',
     priceListTitle: 'PSD format',
@@ -49,6 +50,147 @@ const EXTRAS = {
 // Added to every photo, by delivery time in hours. Keep these in step with the
 // delivery times of the plans: a time without a price adds nothing.
 export const TURNAROUND_PRICES = { 12: 1, 24: 0.8, 48: 0.5, 72: 0 };
+
+// Options of the format, background and marketplace steps. `extra` is the extra
+// price it adds; without it the option is included.
+export const FILE_FORMATS = [
+  {
+    key: 'jpeg',
+    title: 'JPEG',
+    icon: 'image',
+    description: 'Small files. Best for store and marketplace listings.',
+    badge: 'Most popular',
+  },
+  {
+    key: 'png',
+    title: 'PNG',
+    icon: 'image',
+    description: 'Supports transparent backgrounds.',
+  },
+  {
+    key: 'tiff',
+    title: 'TIFF',
+    icon: 'file',
+    description: 'Full quality, best for print.',
+  },
+  {
+    key: 'psd',
+    title: 'PSD',
+    icon: 'layers',
+    description: 'Photoshop file with editable layers.',
+    extra: 'psd',
+  },
+];
+
+export const BACKGROUNDS = [
+  {
+    key: 'white',
+    title: 'Pure white',
+    icon: 'square',
+    description: 'Required for Amazon main images. Clean and classic.',
+    badge: 'Most popular',
+    extra: 'background',
+  },
+  {
+    key: 'transparent',
+    title: 'Transparent',
+    icon: 'grid',
+    description: 'Place the product on any design later. Needs PNG or PSD.',
+    extra: 'background',
+  },
+  {
+    key: 'original',
+    title: 'Keep original',
+    icon: 'image',
+    description: 'Leave the background as it is.',
+  },
+  // Opens the color picker. The chosen color is saved instead of this key.
+  {
+    key: 'custom',
+    title: 'Custom color',
+    icon: 'palette',
+    description: 'Match your brand color.',
+    extra: 'background',
+  },
+];
+
+export const PLATFORMS = [
+  {
+    key: 'amazon',
+    title: 'Amazon',
+    icon: 'cart',
+    description: 'Main image must be on pure white.',
+  },
+  {
+    key: 'shopify',
+    title: 'Shopify',
+    icon: 'shop',
+    description: 'Square images keep your collection grid even.',
+  },
+  {
+    key: 'bigcommerce',
+    title: 'BigCommerce',
+    icon: 'shop',
+    description: 'Consistent sizes across product pages.',
+  },
+  {
+    key: 'ebay',
+    title: 'eBay',
+    icon: 'cart',
+    description: 'Clean backgrounds stand out in search.',
+  },
+  // The key is misspelled, but saved orders use it.
+  {
+    key: 'etcy',
+    title: 'Etsy',
+    icon: 'shop',
+    description: 'Lifestyle and natural shadows work well.',
+  },
+  {
+    key: 'woocommerce',
+    title: 'WooCommerce',
+    icon: 'shop',
+    description: "Matches your theme's image ratio.",
+  },
+  {
+    key: 'others',
+    title: 'Others',
+    icon: 'globe',
+    description: 'Other marketplaces or your own website.',
+  },
+];
+
+// `key` is the ratio that is saved. `preview` is the drawing size in pixels.
+export const CROP_RATIOS = [
+  {
+    key: '1/1',
+    title: '1:1',
+    label: 'Square',
+    description: 'Shopify, Amazon, Instagram',
+    preview: [46, 46],
+  },
+  {
+    key: '2/3',
+    title: '2:3',
+    label: 'Portrait',
+    description: 'Clothing & models',
+    preview: [34, 50],
+  },
+  {
+    key: '3/2',
+    title: '3:2',
+    label: 'Landscape',
+    description: 'Websites, blogs',
+    preview: [54, 36],
+  },
+  {
+    key: '16/9',
+    title: '16:9',
+    label: 'Widescreen',
+    description: 'Banners, sliders',
+    preview: [60, 34],
+  },
+];
 
 export const ORDER_CATALOG = {
   product: {
@@ -162,10 +304,9 @@ export const ORDER_CATALOG = {
       'crop',
       'final',
     ],
-    // Model orders pay more for these two.
+    // Model orders pay more for resizing.
     extras: {
       ...EXTRAS,
-      fileName: { ...EXTRAS.fileName, price: 0.45 },
       resizing: { ...EXTRAS.resizing, price: 0.25 },
     },
     services: [

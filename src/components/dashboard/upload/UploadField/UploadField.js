@@ -1,10 +1,10 @@
 'use client';
-import { StateContext } from '@/context/StateProvider';
-import { useContext } from 'react';
+import { useSelector } from 'react-redux';
+import { selectUpload } from '@/redux/orderSelectors';
 import { BsUpload } from 'react-icons/bs';
 
 const UploadField = ({ uploadEvent, isDragging, dragProps }) => {
-  const { imageQuantityFromUrl } = useContext(StateContext);
+  const { imageQuantityFromUrl } = useSelector(selectUpload);
   // A link and file uploads cannot be mixed in one order.
   const usingLink = Boolean(imageQuantityFromUrl);
 

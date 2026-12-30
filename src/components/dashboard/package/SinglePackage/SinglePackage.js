@@ -1,6 +1,5 @@
 'use client';
-import { StateContext } from '../../../../context/StateProvider';
-import React, { useContext, useState } from 'react';
+import React, { useState } from 'react';
 import { IoMdCheckmark } from 'react-icons/io';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import Swal from 'sweetalert2';
@@ -10,7 +9,6 @@ import { useAuth } from '@/context/AuthProvider';
 import Link from 'next/link';
 
 const SinglePackage = ({ plan }) => {
-  const { setSelectedPackage, selectedPackage } = useContext(StateContext);
   const [isShowPricingModal, setShowPricingModal] = useState(false);
   const router = useRouter();
   const { userData } = useAuth();

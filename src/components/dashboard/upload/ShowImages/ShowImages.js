@@ -1,20 +1,23 @@
-import React, { useContext } from 'react';
+import React from 'react';
 import Image from 'next/image';
 import { ImSpinner10 } from 'react-icons/im';
 import { FaRegEdit, FaRegTrashAlt } from 'react-icons/fa';
 import { FaCheck } from 'react-icons/fa6';
-import { StateContext } from '@/context/StateProvider';
+import { useDispatch, useSelector } from 'react-redux';
+import { ifSameVisit, setImages } from '@/redux/features/uploadSlice';
+import { selectUpload } from '@/redux/orderSelectors';
 import { useDeleteSingleImageMutation } from '@/redux/services/imageApi';
 
 const ShowImages = ({ onRetry }) => {
   const [deleteImage] = useDeleteSingleImageMutation();
-  const { uploadedImageCount, images, setImages, imageSource } =
-    useContext(StateContext);
+  const dispatch = useDispatch();
+  const { uploadedImageCount, images, imageSource, visit } =
+    useSelector(selectUpload);
   const isUploaded = uploadedImageCount > 0;
   const allUploaded = images.every((img) => img.isUploaded === true);
   // a photo that failed to upload is not in the bucket, so just drop it here
   const handleRemoveFailed = (index) => {
-    setImages(images.filter((_, i) => i !== index));
+    dispatch(setImages(images.filter((_, i) => i !== index)));
   };
 
   const handleDeleteImage = async (index) => {
@@ -37,7 +40,7 @@ const ShowImages = ({ onRetry }) => {
       if (deleteResponse) {
         // Remove the image from the state if deletion is successful
         const updatedImages = images.filter((_, i) => i !== index);
-        setImages(updatedImages);
+        dispatch(ifSameVisit(visit, setImages(updatedImages)));
       } else {
         console.log('Failed to delete the image.');
         return;

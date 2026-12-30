@@ -1,5 +1,12 @@
-import React, { useContext } from 'react';
-import { StateContext } from '@/context/StateProvider';
+import React from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { setStagingRooms, toggleService } from '@/redux/features/orderSlice';
+import {
+  selectOrder,
+  selectRoomService,
+  selectSelectedServices,
+  selectStagingCost,
+} from '@/redux/orderSelectors';
 import OptionCard from '@/components/newOrder/ui/OptionCard';
 import TipBox from '@/components/newOrder/ui/TipBox';
 import { ORDER_ICONS } from '@/components/newOrder/orderIcons';
@@ -7,15 +14,11 @@ import { useOrderPricing } from '@/components/newOrder/useOrderPricing';
 import { getActiveServices } from '@/utils/order/orderPricing';
 
 const FinalSlide = () => {
-  const {
-    selectedServices,
-    toggleService,
-    stagingRooms,
-    setStagingRooms,
-    roomService,
-    stagingCost,
-    photoType,
-  } = useContext(StateContext);
+  const dispatch = useDispatch();
+  const { photoType, stagingRooms } = useSelector(selectOrder);
+  const selectedServices = useSelector(selectSelectedServices);
+  const roomService = useSelector(selectRoomService);
+  const stagingCost = useSelector(selectStagingCost);
   const { isPayAsGo, priceOf } = useOrderPricing();
 
   return (
@@ -25,7 +28,7 @@ const FinalSlide = () => {
           <OptionCard
             key={service.key}
             selected={Boolean(selectedServices[service.key])}
-            onClick={() => toggleService(service.key)}
+            onClick={() => dispatch(toggleService(service.key))}
             Icon={ORDER_ICONS[service.icon]}
             title={service.title}
             description={service.description}
@@ -51,7 +54,9 @@ const FinalSlide = () => {
               inputMode='numeric'
               value={stagingRooms}
               onChange={(e) =>
-                setStagingRooms(e.target.value.replace(/\D/g, '').slice(0, 3))
+                dispatch(
+                  setStagingRooms(e.target.value.replace(/\D/g, '').slice(0, 3))
+                )
               }
               className='w-20 rounded-lg border-2 border-shadow bg-white px-3 py-2 text-center text-sm font-semibold outline-0 focus:border-main'
             />

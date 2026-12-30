@@ -1,10 +1,9 @@
 'use client';
-import { StateContext } from '@/context/StateProvider';
 import moment from 'moment/moment';
 import { useSession } from 'next-auth/react';
 import Link from 'next/link';
 
-import React, { useContext } from 'react';
+import React from 'react';
 
 const PackageBillingInfo = ({ pack }) => {
   const session = useSession();

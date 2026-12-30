@@ -1,21 +1,35 @@
 'use client';
-import React, { useContext } from 'react';
+import React from 'react';
 import config from '@/config';
-import { StateContext } from '@/context/StateProvider';
+import { useSelector } from 'react-redux';
+import {
+  selectOrder,
+  selectPhotoTotalCost,
+  selectRoomService,
+  selectSelectedServices,
+  selectStagingCost,
+} from '@/redux/orderSelectors';
 import { useRouter } from 'next/navigation';
 import Swal from 'sweetalert2';
 import { useAuth } from '@/context/AuthProvider';
 import { getOrderSteps, getStepHint } from '../../stepConfig';
 
 const SlideFoot = ({ handlePrev, handleNext, currentSlide }) => {
-  const state = useContext(StateContext);
-  const { photoType, photoTotalCost, roomService, stagingCost } = state;
-  const steps = getOrderSteps(photoType);
+  const order = useSelector(selectOrder);
+  const selectedServices = useSelector(selectSelectedServices);
+  const roomService = useSelector(selectRoomService);
+  const photoTotalCost = useSelector(selectPhotoTotalCost);
+  const stagingCost = useSelector(selectStagingCost);
+  const steps = getOrderSteps(order.photoType);
   const nextStep = steps[steps.findIndex(({ id }) => id === currentSlide) + 1];
 
   const router = useRouter();
   const { userData } = useAuth();
-  const hint = getStepHint(currentSlide, state);
+  const hint = getStepHint(currentSlide, {
+    ...order,
+    selectedServices,
+    roomService,
+  });
   const isPayAsGo = userData?.subscription?.plan_type === 'pay-as-go';
 
   const goToNextPage = () => {

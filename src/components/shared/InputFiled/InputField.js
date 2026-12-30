@@ -1,10 +1,5 @@
 'use client';
-import { StateContext } from '@/context/StateProvider';
-import { useContext } from 'react';
-
-const InputField = ({ label, event, disabled, valueField }) => {
-  const { alignments } = useContext(StateContext);
-
+const InputField = ({ label, event, disabled, value }) => {
   return (
     <div>
       <label className='relative' htmlFor=''>
@@ -14,7 +9,7 @@ const InputField = ({ label, event, disabled, valueField }) => {
         <input
           disabled={disabled}
           onChange={event}
-          value={alignments[valueField]}
+          value={value}
           type='text'
           className='w-full rounded border border-main px-3 py-1.5 text-sm outline-0 focus:border-main disabled:border-shadow'
         />

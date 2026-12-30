@@ -1,8 +1,9 @@
 'use client';
 import Image from 'next/image';
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import dashboardLogo from '@/assets/images/DashboardLogo.png';
-import { StateContext } from '@/context/StateProvider';
+import { useDispatch, useSelector } from 'react-redux';
+import { toggleSidebar } from '@/redux/features/uiSlice';
 import { RxCross1 } from 'react-icons/rx';
 import { RiTranslate } from 'react-icons/ri';
 import Link from 'next/link';
@@ -26,7 +27,8 @@ const Sidebar = () => {
       redirect: true,
     });
   };
-  const { isSidebarOpen, setSidebarOpen } = useContext(StateContext);
+  const dispatch = useDispatch();
+  const { isSidebarOpen } = useSelector((state) => state.ui);
 
   const session = useSession();
 
@@ -52,14 +54,14 @@ const Sidebar = () => {
         </Link>
         <button
           className='lg:hidden text-white'
-          onClick={() => setSidebarOpen(!isSidebarOpen)}
+          onClick={() => dispatch(toggleSidebar())}
         >
           <RxCross1 className='cursor-pointer text-white duration-300' />
         </button>
       </div>
       <div className='overflow-y-auto'>
         <ul className='pt-6 text-white '>
-          <li onClick={() => setSidebarOpen(!isSidebarOpen)}>
+          <li onClick={() => dispatch(toggleSidebar())}>
             <Link
               href='/dashboard'
               className={`my-3 flex cursor-pointer items-center gap-x-3 rounded-lg p-2 hover:bg-main ${
@@ -72,7 +74,7 @@ const Sidebar = () => {
               <span>Dashboard</span>
             </Link>
           </li>
-          <li onClick={() => setSidebarOpen(!isSidebarOpen)}>
+          <li onClick={() => dispatch(toggleSidebar())}>
             <Link
               href='/dashboard/new_order'
               className={`flex gap-x-3 my-3 items-center p-2 cursor-pointer hover:bg-main rounded-lg ${
@@ -85,7 +87,7 @@ const Sidebar = () => {
               <span>Create Order</span>
             </Link>
           </li>
-          <li onClick={() => setSidebarOpen(!isSidebarOpen)}>
+          <li onClick={() => dispatch(toggleSidebar())}>
             <Link
               href='/dashboard/profile'
               className={`flex gap-x-3 my-3 items-center p-2 cursor-pointer hover:bg-main rounded-lg ${
@@ -98,7 +100,7 @@ const Sidebar = () => {
               <span>Profile</span>
             </Link>
           </li>
-          <li onClick={() => setSidebarOpen(!isSidebarOpen)}>
+          <li onClick={() => dispatch(toggleSidebar())}>
             <Link
               href='/dashboard/pricing'
               className={`flex gap-x-3 my-3 items-center p-2 cursor-pointer hover:bg-main rounded-lg ${
@@ -111,7 +113,7 @@ const Sidebar = () => {
               <span>Pricing</span>
             </Link>
           </li>
-          <li onClick={() => setSidebarOpen(!isSidebarOpen)}>
+          <li onClick={() => dispatch(toggleSidebar())}>
             <Link
               href='/dashboard/my-billing'
               className={`my-3 flex cursor-pointer items-center gap-x-3 rounded-lg p-2 hover:bg-main ${
@@ -125,7 +127,7 @@ const Sidebar = () => {
             </Link>
           </li>
           {/* faq  */}
-          <li onClick={() => setSidebarOpen(!isSidebarOpen)}>
+          <li onClick={() => dispatch(toggleSidebar())}>
             <Link
               href='/dashboard/faq'
               className={`my-3 flex cursor-pointer items-center gap-x-3 rounded-lg p-2 hover:bg-main ${
@@ -139,7 +141,7 @@ const Sidebar = () => {
             </Link>
           </li>
           {/* support  */}
-          <li onClick={() => setSidebarOpen(!isSidebarOpen)}>
+          <li onClick={() => dispatch(toggleSidebar())}>
             <Link
               href='/dashboard/support'
               className={`my-3 flex cursor-pointer items-center gap-x-3 rounded-lg p-2 hover:bg-main ${

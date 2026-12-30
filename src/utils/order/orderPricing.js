@@ -1,4 +1,9 @@
-import { ORDER_CATALOG, TURNAROUND_PRICES } from '../../config/orderCatalog';
+import {
+  BACKGROUNDS,
+  FILE_FORMATS,
+  ORDER_CATALOG,
+  TURNAROUND_PRICES,
+} from '../../config/orderCatalog';
 
 // Product is the default until the customer chooses a photo type.
 const getType = (photoType) =>
@@ -46,8 +51,30 @@ export const getRoomService = (photoType, selectedServices) =>
 export const getRoomCost = (roomService, rooms) =>
   roomService ? Number(rooms) * roomService.price : 0;
 
+// Which extras the customer's choices add: { psd: true, resizing: false, ... }
+export const getChosenExtras = ({
+  formats,
+  backgroundColor,
+  customBackground,
+  alignments,
+}) => {
+  // a custom background counts once its color is picked
+  const background =
+    backgroundColor === 'custom' && !customBackground ? '' : backgroundColor;
+  const options = [
+    ...FILE_FORMATS.filter(({ key }) => formats[key]),
+    ...BACKGROUNDS.filter(({ key }) => key === background),
+  ];
+  const adds = (extra) => options.some((option) => option.extra === extra);
+  return {
+    psd: adds('psd'),
+    resizing: Object.values(alignments).some(Boolean),
+    background: adds('background'),
+  };
+};
+
 // What one photo costs, line by line, without the delivery time:
-// [{ key, label, price }]. `chosenExtras` is { fileName: true, psd: false, ... }
+// [{ key, label, price }]. `chosenExtras` is { psd: true, resizing: false, ... }
 export const getCostLines = (photoType, selectedServices, chosenExtras) => {
   const services = Object.keys(selectedServices)
     .filter((key) => selectedServices[key])
