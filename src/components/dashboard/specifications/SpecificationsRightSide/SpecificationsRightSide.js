@@ -141,7 +141,7 @@ const SpecificationsRightSide = () => {
       </div>
 
       {/* btn proceed  */}
-      <div className='mt-6 flex items-center justify-between gap-4 border-t border-shadow pt-4'>
+      <div className='mt-6 flex flex-col gap-4 border-t border-shadow pt-4 sm:flex-row sm:items-center sm:justify-between'>
         <p className='text-sm text-gray-500'>
           {!returnTime && 'Choose a turn around time to continue'}
           {returnTime > 0 && needsPaidOption && (
@@ -159,7 +159,7 @@ const SpecificationsRightSide = () => {
             </>
           )}
         </p>
-        <div className='flex gap-3'>
+        <div className='flex shrink-0 gap-3'>
           <button onClick={() => router.back()} className={styles.btn_shadow}>
             Back
           </button>
