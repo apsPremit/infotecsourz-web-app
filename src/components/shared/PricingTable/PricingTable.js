@@ -1,170 +1,140 @@
 'use client';
-import React, { useContext } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
-import { Fragment, useState } from 'react';
-import { StateContext } from '@/context/StateProvider';
+import { Fragment } from 'react';
+import { CAR_SERVICES } from '@/utils/functions/carServices';
+import { REAL_ESTATE_SERVICES } from '@/utils/functions/realEstateServices';
 
-const PricingTable = () => {
-  let { isShowPricingModal, setShowPricingModal } = useContext(StateContext);
+// Pay-as-you-go prices. Keep the product, model and turn around prices the
+// same as in StateProvider, which works out what the customer is charged.
+const PRODUCT_PRICES = [
+  ['File naming', 0.3],
+  ['PSD format', 0.5],
+  ['Resizing', 0.2],
+  ['Background', 0.25],
+  ['Masking', 0.3],
+  ['Clipping', 0.29],
+  ['Shadow', 0.4],
+  ['Reflection', 0.5],
+  ['Ghost mannequin', 0.45],
+  ['Color correction', 0.29],
+  ['Color variant', 0.5],
+  ['Product retouching', 0.6],
+];
+const MODEL_PRICES = [
+  ['File naming', 0.45],
+  ['PSD format', 0.5],
+  ['Resizing', 0.25],
+  ['Background', 0.25],
+  ['Masking', 0.5],
+  ['Clipping', 0.39],
+  ['Pimples remove', 0.3],
+  ['Wrinkles remove', 0.4],
+  ['Teeth retouching', 0.25],
+  ['Hair fixing', 0.4],
+  ['Beauty makeup', 0.8],
+  ['Red eye fixing', 0.4],
+  ['Cloth fixing', 0.3],
+  ['Body shaping', 0.4],
+];
+const TURN_AROUND_PRICES = [
+  ['12 hours', 1],
+  ['24 hours', 0.8],
+  ['48 hours', 0.5],
+  ['72 hours', 0],
+];
+const toRows = (services) =>
+  services.map(({ title, price, unit }) => [title, price, unit]);
 
-  const modelCostOptions = {
-    initial: 0.45,
-    psdFormate: 0.5,
-    resizing: 0.25,
-    background: 0.25,
-    masking: 0.5,
-    clipping: 0.39,
-    pimplesRemove: 0.3,
-    wrinklesRemove: 0.4,
-    teethRetouching: 0.25,
-    hairFixing: 0.4,
-    beautyMakeup: 0.8,
-    redEyeFixing: 0.4,
-    clothFixing: 0.3,
-    bodyShaping: 0.4,
-  };
-  const productCostOptions = {
-    initial: 0.39,
-    psdFormate: 0.5,
-    resizing: 0.2,
-    background: 0.25,
-    masking: 0.3,
-    clipping: 0.29,
-    shadow: 0.4,
-    reflection: 0.5,
-    ghostMannequin: 0.45,
-    colorCorrection: 0.29,
-    colorVariant: 0.5,
-    productRetouching: 0.6,
-  };
+const GROUPS = [
+  { title: 'Product photos', rows: PRODUCT_PRICES },
+  { title: 'Model photos', rows: MODEL_PRICES },
+  {
+    title: 'Real estate photos',
+    rows: toRows(REAL_ESTATE_SERVICES),
+    note: 'File naming, PSD format and resizing cost the same as for product photos.',
+  },
+  {
+    title: 'Car photos',
+    rows: toRows(CAR_SERVICES),
+    note: 'File naming, PSD format, resizing and background cost the same as for product photos.',
+  },
+  { title: 'Turn around time', rows: TURN_AROUND_PRICES },
+];
 
-  const returnTimeCostObj = {
-    12: 1,
-    24: 0.8,
-    48: 0.5,
-    72: 0,
-  };
-
-  function closeModal() {
-    setShowPricingModal(false);
-  }
-
-  function openModal() {
-    setShowPricingModal(true);
-  }
-
-  const formatPropertyName = (propertyName) => {
-    // Use a regular expression to insert a space before uppercase letters
-    return propertyName.replace(/([A-Z])/g, ' $1').trim();
-  };
+const PricingTable = ({ isShowPricingModal = false, setShowPricingModal }) => {
+  const closeModal = () => setShowPricingModal(false);
 
   return (
-    <>
-      <Transition appear show={isShowPricingModal} as={Fragment}>
-        <Dialog as='div' className='relative z-10' onClose={closeModal}>
-          <Transition.Child
-            as={Fragment}
-            enter='ease-out duration-300'
-            enterFrom='opacity-0'
-            enterTo='opacity-100'
-            leave='ease-in duration-200'
-            leaveFrom='opacity-100'
-            leaveTo='opacity-0'
-          >
-            <div className='fixed inset-0 bg-black/25' />
-          </Transition.Child>
+    <Transition appear show={isShowPricingModal} as={Fragment}>
+      <Dialog as='div' className='relative z-50' onClose={closeModal}>
+        <Transition.Child
+          as={Fragment}
+          enter='ease-out duration-300'
+          enterFrom='opacity-0'
+          enterTo='opacity-100'
+          leave='ease-in duration-200'
+          leaveFrom='opacity-100'
+          leaveTo='opacity-0'
+        >
+          <div className='fixed inset-0 bg-black/25' />
+        </Transition.Child>
 
-          <div className='fixed inset-0 overflow-y-auto'>
-            <div className='flex min-h-full items-center justify-center p-4 text-center'>
-              <Transition.Child
-                as={Fragment}
-                enter='ease-out duration-300'
-                enterFrom='opacity-0 scale-95'
-                enterTo='opacity-100 scale-100'
-                leave='ease-in duration-200'
-                leaveFrom='opacity-100 scale-100'
-                leaveTo='opacity-0 scale-95'
-              >
-                <Dialog.Panel className='w-full  max-w-3xl transform overflow-hidden rounded-2xl bg-white p-6 text-left align-middle shadow-xl transition-all'>
-                  <Dialog.Title
-                    as='h3'
-                    className='mb-3 text-center  text-xl  font-bold leading-6 text-gray-900 underline'
-                  >
-                    Price Table
-                  </Dialog.Title>
-                  <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 '>
-                    <div className='mt-2'>
-                      <h3 className='mb-5 text-lg font-medium'>
-                        Costs for Product
-                      </h3>
-                      <ul className='list-inside list-disc'>
-                        {Object.entries(productCostOptions).map(
-                          ([option, cost]) => (
-                            <li
-                              className='whitespace-nowrap py-1 text-sm capitalize'
-                              key={option.split()}
-                            >
-                              {formatPropertyName(option)}
-                              <span className='px-2'>=</span>${cost}
-                            </li>
-                          )
-                        )}
+        <div className='fixed inset-0 overflow-y-auto'>
+          <div className='flex min-h-full items-center justify-center p-4'>
+            <Transition.Child
+              as={Fragment}
+              enter='ease-out duration-300'
+              enterFrom='opacity-0 scale-95'
+              enterTo='opacity-100 scale-100'
+              leave='ease-in duration-200'
+              leaveFrom='opacity-100 scale-100'
+              leaveTo='opacity-0 scale-95'
+            >
+              <Dialog.Panel className='w-full max-w-5xl rounded-2xl bg-white p-6 text-left shadow-xl'>
+                <Dialog.Title as='h3' className='text-xl font-bold'>
+                  Pay as you go prices
+                </Dialog.Title>
+                <p className='mb-5 mt-1 text-sm text-gray-500'>
+                  Prices are per photo unless it says per room. You only pay for
+                  what you pick.
+                </p>
+                <div className='grid grid-cols-1 gap-x-8 gap-y-6 md:grid-cols-2 lg:grid-cols-3'>
+                  {GROUPS.map(({ title, rows, note }) => (
+                    <div key={title}>
+                      <h4 className='mb-2 font-semibold'>{title}</h4>
+                      <ul className='text-sm'>
+                        {rows.map(([label, price, unit]) => (
+                          <li
+                            key={label}
+                            className='flex justify-between gap-3 border-b border-gray-100 py-1.5'
+                          >
+                            <span className='text-gray-600'>{label}</span>
+                            <span className='whitespace-nowrap font-semibold'>
+                              ${price.toFixed(2)}
+                              {unit === 'room' && ' / room'}
+                            </span>
+                          </li>
+                        ))}
                       </ul>
+                      {note && (
+                        <p className='mt-2 text-xs text-gray-500'>{note}</p>
+                      )}
                     </div>
-                    <div className='mt-2'>
-                      <h3 className='mb-5 text-lg font-medium'>
-                        Costs for Model
-                      </h3>
-                      <ul className='list-inside list-disc capitalize'>
-                        {Object.entries(modelCostOptions).map(
-                          ([option, cost]) => (
-                            <li
-                              className='whitespace-nowrap py-1 text-sm'
-                              key={option}
-                            >
-                              {formatPropertyName(option)}
-                              <span className='px-2'>=</span>${cost}
-                            </li>
-                          )
-                        )}
-                      </ul>
-                    </div>
-
-                    {/* turn around time  */}
-                    {/* turn around time  */}
-                    <div className='mt-2'>
-                      <h3 className='mb-5 whitespace-nowrap text-lg   font-medium'>
-                        Costs for Turn Around Time
-                      </h3>
-                      <ul className='list-inside list-disc capitalize'>
-                        {Object.entries(returnTimeCostObj).map(
-                          ([option, cost]) => (
-                            <li className='py-1 text-sm ' key={option}>
-                              {formatPropertyName(option)} <span>Hours</span>
-                              <span className='px-2'>=</span>${cost}
-                            </li>
-                          )
-                        )}
-                      </ul>
-                    </div>
-                  </div>
-
-                  <div className='mt-4'>
-                    <button
-                      type='button'
-                      className='rounded border-0 bg-main px-2.5 py-1.5 text-white outline-0 hover:bg-mainHover'
-                      onClick={closeModal}
-                    >
-                      Got it, thanks!
-                    </button>
-                  </div>
-                </Dialog.Panel>
-              </Transition.Child>
-            </div>
+                  ))}
+                </div>
+                <button
+                  type='button'
+                  className='mt-6 rounded-lg bg-main px-4 py-2 text-sm font-semibold text-white hover:bg-mainHover'
+                  onClick={closeModal}
+                >
+                  Got it, thanks!
+                </button>
+              </Dialog.Panel>
+            </Transition.Child>
           </div>
-        </Dialog>
-      </Transition>
-    </>
+        </div>
+      </Dialog>
+    </Transition>
   );
 };
 

@@ -48,7 +48,10 @@ const PaypalCheckoutButtons = ({ orderDetails, agree }) => {
       router.replace(`/order_success?orderId=${result?.data?.id}`);
     } catch (error) {
       console.log('error=', error);
-      return toast.error('something went wrong!');
+      return toast.error(
+        error?.response?.data?.message || 'something went wrong!',
+        { duration: 15000 }
+      );
     }
   };
 
