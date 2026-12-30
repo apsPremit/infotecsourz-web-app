@@ -4,7 +4,11 @@ import {
   ifSameVisit,
   setInstructionSource,
 } from '@/redux/features/uploadSlice';
-import { setProductDetailsDescription } from '@/redux/features/orderSlice';
+import { useOrderPricing } from '@/components/newOrder/useOrderPricing';
+import {
+  setCurrentSlide,
+  setProductDetailsDescription,
+} from '@/redux/features/orderSlice';
 import { selectOrder, selectUpload } from '@/redux/orderSelectors';
 import axios from 'axios';
 import { useSession } from 'next-auth/react';
@@ -23,11 +27,17 @@ const SpecificationsRightSide = () => {
   const [isUploading, setUploading] = useState(false);
   const [fileNames, setFileNames] = useState([]);
   const router = useRouter();
+  const { needsPaidOption } = useOrderPricing();
   const session = useSession();
   const user = session?.data?.user;
 
   const handleProceed = () => {
     router.push('/dashboard/billing');
+  };
+
+  const handleAddService = () => {
+    dispatch(setCurrentSlide(7));
+    router.push('/dashboard/new_order');
   };
 
   const handleInstructionUpload = async (e) => {
@@ -133,14 +143,28 @@ const SpecificationsRightSide = () => {
       {/* btn proceed  */}
       <div className='mt-6 flex items-center justify-between gap-4 border-t border-shadow pt-4'>
         <p className='text-sm text-gray-500'>
-          {returnTime ? '' : 'Choose a turn around time to continue'}
+          {!returnTime && 'Choose a turn around time to continue'}
+          {returnTime > 0 && needsPaidOption && (
+            <>
+              This order has nothing to pay for yet. Choose a faster turn around
+              time or{' '}
+              <button
+                type='button'
+                onClick={handleAddService}
+                className='font-semibold text-main underline'
+              >
+                add a service
+              </button>
+              .
+            </>
+          )}
         </p>
         <div className='flex gap-3'>
           <button onClick={() => router.back()} className={styles.btn_shadow}>
             Back
           </button>
           <button
-            disabled={!returnTime}
+            disabled={!returnTime || needsPaidOption}
             onClick={handleProceed}
             className='flex rounded-lg bg-main px-5 py-2 font-semibold text-white hover:bg-mainHover disabled:cursor-not-allowed disabled:bg-gray-300'
           >

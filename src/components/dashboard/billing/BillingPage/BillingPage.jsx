@@ -34,7 +34,7 @@ const BillingPage = () => {
   const photoRequirements = useSelector(selectPhotoRequirements);
   const roomService = useSelector(selectRoomService);
   const stagingCost = useSelector(selectStagingCost);
-  const { isPayAsGo, perPhotoCost } = useOrderPricing();
+  const { isPayAsGo, perPhotoCost, needsPaidOption } = useOrderPricing();
   const {
     uploadedImageCount,
     imageQuantityFromUrl,
@@ -172,7 +172,14 @@ const BillingPage = () => {
           </>
         )}
 
-        {isPayAsGo && (
+        {needsPaidOption && (
+          <p className='mt-4 rounded-lg bg-[#f1edff] p-3 text-sm text-gray-600'>
+            This order has nothing to pay for yet. Use Edit to add a service or
+            choose a faster turn around time.
+          </p>
+        )}
+
+        {isPayAsGo && !needsPaidOption && (
           <div className='mt-5'>
             <label htmlFor='coupon' className='text-sm font-semibold'>
               Coupon
