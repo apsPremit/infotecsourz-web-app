@@ -16,9 +16,9 @@ const APPS = [
   {
     folder: 'infotecsourz-bigcommerce-dashboard',
     files: [CATALOG, PRICING, CHECK],
-    ready: false,
+    ready: true,
   },
-  { folder: 'shopify-app', files: [CATALOG, PRICING, CHECK], ready: false },
+  { folder: 'shopify-app', files: [CATALOG, PRICING, CHECK], ready: true },
   { folder: 'infotecsourz-super-admin', files: [CATALOG], ready: false },
 ];
 
