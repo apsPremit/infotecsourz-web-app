@@ -1,31 +1,26 @@
-import { CAR_LABELS } from './carServices';
-import { REAL_ESTATE_LABELS } from './realEstateServices';
+import { ORDER_CATALOG } from '@/config/orderCatalog';
 
-// Readable names for the keys saved in an order's `requirements.additional`.
-export const SERVICE_LABELS = {
-  clipping: 'Clipping path',
+// Keys that only exist in old orders.
+const OLD_LABELS = {
   shadow: 'Natural shadow',
   reflection: 'Reflection shadow',
-  ghostMannequin: 'Ghost mannequin',
-  colorCorrection: 'Color correction',
-  colorVariant: 'Color variant',
-  productRetouching: 'Product retouching',
-  pimplesRemove: 'Pimples & blemishes',
-  wrinklesRemove: 'Wrinkles remove',
-  teethRetouching: 'Teeth retouching',
-  hairFixing: 'Hair fixing',
-  beautyMakeup: 'Beauty makeup retouching',
-  redEyeFixing: 'Eye retouching',
-  clothFixing: 'Cloth & shoe fixing',
-  bodyShaping: 'Body shaping',
-  ...REAL_ESTATE_LABELS,
-  ...CAR_LABELS,
 };
 
-// Falls back to a spaced-out version of the key, so a new service never
+// Readable name for a key saved in an order's `requirements.additional`.
+// The order's own photo type is checked first, because types can share a key.
+// Falls back to a spaced-out version of the key, so an unknown service never
 // shows up as raw camelCase.
-export const serviceLabel = (key) =>
-  SERVICE_LABELS[key] ||
-  String(key)
-    .replace(/([A-Z])/g, ' $1')
-    .replace(/^./, (c) => c.toUpperCase());
+export const serviceLabel = (key, photoType) => {
+  const service = [ORDER_CATALOG[photoType], ...Object.values(ORDER_CATALOG)]
+    .flatMap((type) => type?.services || [])
+    .find((item) => item.key === key);
+  return (
+    service?.savedTitle ||
+    service?.summaryTitle ||
+    service?.title ||
+    OLD_LABELS[key] ||
+    String(key)
+      .replace(/([A-Z])/g, ' $1')
+      .replace(/^./, (c) => c.toUpperCase())
+  );
+};

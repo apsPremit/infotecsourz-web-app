@@ -9,7 +9,7 @@ import { getOrderSteps, getStepHint } from '../../stepConfig';
 
 const SlideFoot = ({ handlePrev, handleNext, currentSlide }) => {
   const state = useContext(StateContext);
-  const { photoType, photoTotalCost, hasStaging, stagingCost } = state;
+  const { photoType, photoTotalCost, roomService, stagingCost } = state;
   const steps = getOrderSteps(photoType);
   const nextStep = steps[steps.findIndex(({ id }) => id === currentSlide) + 1];
 
@@ -61,7 +61,7 @@ const SlideFoot = ({ handlePrev, handleNext, currentSlide }) => {
           <span className='ml-3 font-bold text-black'>
             ${photoTotalCost}
             <span className='text-sm font-normal'>/image</span>
-            {hasStaging && ` + $${stagingCost.toFixed(2)} staging`}
+            {roomService && ` + $${stagingCost.toFixed(2)} staging`}
           </span>
         )}
       </div>

@@ -13,14 +13,14 @@ const backgroundOptions = [
     Icon: BsSquare,
     description: 'Required for Amazon main images. Clean and classic.',
     badge: 'Most popular',
-    costKey: 'background',
+    priceKey: 'background',
   },
   {
     value: 'transparent',
     title: 'Transparent',
     Icon: BsGrid,
     description: 'Place the product on any design later. Needs PNG or PSD.',
-    costKey: 'background',
+    priceKey: 'background',
   },
   {
     value: 'original',
@@ -33,7 +33,7 @@ const backgroundOptions = [
     title: 'Custom color',
     Icon: BsPalette,
     description: 'Match your brand color.',
-    costKey: 'background',
+    priceKey: 'background',
   },
 ];
 
@@ -63,7 +63,7 @@ const BackgroundSlide = () => {
             title={item.title}
             description={item.description}
             badge={item.badge}
-            price={priceOf(item.costKey)}
+            price={priceOf(item.priceKey)}
           />
         ))}
       </div>

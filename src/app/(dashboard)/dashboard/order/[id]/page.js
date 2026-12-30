@@ -247,7 +247,11 @@ const OrderDetails = async ({ params }) => {
                   : ''}
               </Row>
               <Row label='Services'>
-                <Chips items={additional?.map(serviceLabel)} />
+                <Chips
+                  items={additional?.map((key) =>
+                    serviceLabel(key, photo_type)
+                  )}
+                />
               </Row>
               {staging_rooms > 0 && (
                 <Row label='Rooms to stage'>{staging_rooms}</Row>

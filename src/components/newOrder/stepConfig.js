@@ -1,63 +1,78 @@
-import { VIRTUAL_STAGING } from '@/utils/functions/realEstateServices';
+import { ORDER_CATALOG, TURNAROUND_PRICES } from '@/config/orderCatalog';
+import { checkCatalog } from '@/utils/order/checkCatalog';
+import { ORDER_ICONS } from './orderIcons';
 
 // Copy and validation rules for the New Order steps. `id` never changes, so
-// steps can be hidden for a photo type without renumbering the others.
+// steps can be hidden for a photo type without renumbering the others. `key` is
+// the name used in orderCatalog.js, which says which steps a photo type has.
 export const NEW_ORDER_STEPS = [
   {
     id: 1,
+    key: 'type',
     short: 'Photo type',
     title: 'What kind of photos are these?',
     why: 'Product, model, real estate and car photos need different editing. Your choice decides which retouching services you see later.',
   },
   {
     id: 2,
+    key: 'name',
     short: 'Order name',
     title: 'Give this order a name',
     why: "You'll use it to find the order later. Pick something you'll recognise.",
   },
   {
     id: 3,
+    key: 'format',
     short: 'File format',
     title: 'Which file format do you need?',
     why: "Choose how you'll receive the edited photos. You can pick more than one.",
   },
   {
     id: 4,
+    key: 'background',
     short: 'Background',
     title: 'Choose a background',
     why: 'A clean, consistent background makes your products look professional and is required by some marketplaces.',
   },
   {
     id: 5,
+    key: 'platform',
     short: 'Where it sells',
     title: 'Where will you use these photos?',
     why: 'Each marketplace has its own image rules. Tell us where the photos will be used and our editors will follow those rules.',
   },
   {
     id: 6,
+    key: 'crop',
     short: 'Crop & align',
     title: 'Crop & align',
     why: 'The same size and position for every photo keeps your store tidy and your product pages consistent.',
   },
   {
     id: 7,
+    key: 'final',
     short: 'Final touch',
     title: 'Add the finishing touches',
     why: 'Select the services you want applied to every photo in this order.',
   },
 ];
 
-export const BACKGROUND_STEP = 4;
-export const PLATFORM_STEP = 5;
+// Stops the build when the catalog has a mistake.
+checkCatalog(ORDER_CATALOG, TURNAROUND_PRICES, {
+  stepKeys: NEW_ORDER_STEPS.map(({ key }) => key),
+  iconNames: Object.keys(ORDER_ICONS),
+});
 
-// Steps that are not asked for a photo type. Property and car photos are not
-// sold on a marketplace, and property photos also keep their background.
-const HIDDEN_STEPS = {
-  real_estate: [BACKGROUND_STEP, PLATFORM_STEP],
-  car: [PLATFORM_STEP],
-};
-export const isStepHidden = (photoType, stepId) =>
-  Boolean(HIDDEN_STEPS[photoType]?.includes(stepId));
+export const BACKGROUND_STEP = 'background';
+export const PLATFORM_STEP = 'platform';
+export const CROP_STEP = 'crop';
+
+// Steps that are not asked for a photo type.
+export const isStepHidden = (photoType, stepKey) =>
+  Boolean(
+    ORDER_CATALOG[photoType] &&
+    !ORDER_CATALOG[photoType].steps.includes(stepKey)
+  );
 
 const REAL_ESTATE_COPY = {
   6: 'The same size for every photo keeps your property listing tidy and consistent.',
@@ -65,7 +80,7 @@ const REAL_ESTATE_COPY = {
 
 // The steps to show for a photo type, in order.
 export const getOrderSteps = (photoType) =>
-  NEW_ORDER_STEPS.filter(({ id }) => !isStepHidden(photoType, id)).map(
+  NEW_ORDER_STEPS.filter(({ key }) => !isStepHidden(photoType, key)).map(
     (step) =>
       photoType === 'real_estate' && REAL_ESTATE_COPY[step.id]
         ? { ...step, why: REAL_ESTATE_COPY[step.id] }
@@ -109,12 +124,13 @@ export const getStepHint = (step, state) => {
         ? ''
         : 'Choose a crop option, or keep the original';
     case 7:
-      if (state.photoType !== 'real_estate') return '';
-      if (!Object.values(state.realEstateSpecs).some(Boolean)) {
+      if (
+        ORDER_CATALOG[state.photoType]?.requireService &&
+        !Object.values(state.selectedServices).some(Boolean)
+      ) {
         return 'Select at least one service';
       }
-      return state.realEstateSpecs[VIRTUAL_STAGING] &&
-        !(Number(state.stagingRooms) >= 1)
+      return state.roomService && !(Number(state.stagingRooms) >= 1)
         ? 'Enter how many rooms to stage'
         : '';
     default:

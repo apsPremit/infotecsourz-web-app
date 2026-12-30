@@ -35,7 +35,7 @@ const FormatSlide = () => {
       value: 'psd',
       Icon: BsLayers,
       description: 'Photoshop file with editable layers.',
-      costKey: 'fileFormat',
+      priceKey: 'psd',
     },
   ];
 
@@ -60,7 +60,7 @@ const FormatSlide = () => {
             title={item.label}
             description={item.description}
             badge={item.badge}
-            price={priceOf(item.costKey)}
+            price={priceOf(item.priceKey)}
           />
         ))}
       </div>

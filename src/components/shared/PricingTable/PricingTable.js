@@ -1,64 +1,55 @@
 'use client';
 import { Dialog, Transition } from '@headlessui/react';
 import { Fragment } from 'react';
-import { CAR_SERVICES } from '@/utils/functions/carServices';
-import { REAL_ESTATE_SERVICES } from '@/utils/functions/realEstateServices';
+import { ORDER_CATALOG, TURNAROUND_PRICES } from '@/config/orderCatalog';
+import { getExtras, getPriceList } from '@/utils/order/orderPricing';
 
-// Pay-as-you-go prices. Keep the product, model and turn around prices the
-// same as in StateProvider, which works out what the customer is charged.
-const PRODUCT_PRICES = [
-  ['File naming', 0.3],
-  ['PSD format', 0.5],
-  ['Resizing', 0.2],
-  ['Background', 0.25],
-  ['Masking', 0.3],
-  ['Clipping', 0.29],
-  ['Shadow', 0.4],
-  ['Reflection', 0.5],
-  ['Ghost mannequin', 0.45],
-  ['Color correction', 0.29],
-  ['Color variant', 0.5],
-  ['Product retouching', 0.6],
-];
-const MODEL_PRICES = [
-  ['File naming', 0.45],
-  ['PSD format', 0.5],
-  ['Resizing', 0.25],
-  ['Background', 0.25],
-  ['Masking', 0.5],
-  ['Clipping', 0.39],
-  ['Pimples remove', 0.3],
-  ['Wrinkles remove', 0.4],
-  ['Teeth retouching', 0.25],
-  ['Hair fixing', 0.4],
-  ['Beauty makeup', 0.8],
-  ['Red eye fixing', 0.4],
-  ['Cloth fixing', 0.3],
-  ['Body shaping', 0.4],
-];
-const TURN_AROUND_PRICES = [
-  ['12 hours', 1],
-  ['24 hours', 0.8],
-  ['48 hours', 0.5],
-  ['72 hours', 0],
-];
-const toRows = (services) =>
-  services.map(({ title, price, unit }) => [title, price, unit]);
+const nameOf = ({ title, summaryTitle, priceListTitle }) =>
+  priceListTitle || summaryTitle || title;
+const toRows = (items) =>
+  items.map((item) => [nameOf(item), item.price, item.unit]);
+
+// "File naming, PSD format and resizing"
+const toSentence = (extras) => {
+  const names = extras.map(nameOf).map((name, index) =>
+    // keep capitals at the start and in names such as PSD
+    index === 0 || /^[A-Z]{2}/.test(name)
+      ? name
+      : name[0].toLowerCase() + name.slice(1)
+  );
+  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+};
+
+// Pay-as-you-go prices of a photo type. Real estate and car orders pay the
+// product price for the extras, so a note replaces those rows.
+const toGroup = (photoType) => {
+  const extras = getExtras(photoType);
+  const services = toRows(getPriceList(photoType));
+  const { title } = ORDER_CATALOG[photoType];
+  const sameAsProduct =
+    photoType !== 'product' &&
+    extras.length > 1 &&
+    extras.every(
+      ({ key, price }) => price === ORDER_CATALOG.product.extras[key]?.price
+    );
+  return sameAsProduct
+    ? {
+        title,
+        rows: services,
+        note: `${toSentence(extras)} cost the same as for product photos.`,
+      }
+    : { title, rows: [...toRows(extras), ...services] };
+};
 
 const GROUPS = [
-  { title: 'Product photos', rows: PRODUCT_PRICES },
-  { title: 'Model photos', rows: MODEL_PRICES },
+  ...Object.keys(ORDER_CATALOG).map(toGroup),
   {
-    title: 'Real estate photos',
-    rows: toRows(REAL_ESTATE_SERVICES),
-    note: 'File naming, PSD format and resizing cost the same as for product photos.',
+    title: 'Turn around time',
+    rows: Object.entries(TURNAROUND_PRICES).map(([hours, price]) => [
+      `${hours} hours`,
+      price,
+    ]),
   },
-  {
-    title: 'Car photos',
-    rows: toRows(CAR_SERVICES),
-    note: 'File naming, PSD format, resizing and background cost the same as for product photos.',
-  },
-  { title: 'Turn around time', rows: TURN_AROUND_PRICES },
 ];
 
 const PricingTable = ({ isShowPricingModal = false, setShowPricingModal }) => {

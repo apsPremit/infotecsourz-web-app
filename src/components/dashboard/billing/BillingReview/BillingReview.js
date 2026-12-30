@@ -3,12 +3,13 @@ import React, { useContext } from 'react';
 import { useRouter } from 'next/navigation';
 import { StateContext } from '@/context/StateProvider';
 import {
-  PHOTO_TYPE_LABELS,
   BACKGROUND_LABELS,
   PLATFORM_LABELS,
 } from '@/utils/functions/orderLabels';
+import { photoTypeLabel } from '@/utils/functions/photoTypeLabel';
 import {
   BACKGROUND_STEP,
+  CROP_STEP,
   PLATFORM_STEP,
   isStepHidden,
 } from '@/components/newOrder/stepConfig';
@@ -76,7 +77,7 @@ const BillingReview = () => {
       step: 1,
       rows: [
         ['Name', orderName],
-        ['Photo type', PHOTO_TYPE_LABELS[photoType] || photoType],
+        ['Photo type', photoTypeLabel(photoType)],
         ['Photos', totalPhotos],
       ],
     },
@@ -100,7 +101,7 @@ const BillingReview = () => {
             .map((key) => PLATFORM_LABELS[key] || key)
             .join(', '),
         ],
-        ['Crop', crop],
+        !isStepHidden(photoType, CROP_STEP) && ['Crop', crop],
       ].filter(Boolean),
     },
     {
@@ -110,7 +111,9 @@ const BillingReview = () => {
         [
           'Final touch',
           asList(additional).length
-            ? asList(additional).map(serviceLabel).join(', ')
+            ? asList(additional)
+                .map((key) => serviceLabel(key, photoType))
+                .join(', ')
             : 'None selected',
         ],
         staging_rooms && ['Rooms to stage', staging_rooms],

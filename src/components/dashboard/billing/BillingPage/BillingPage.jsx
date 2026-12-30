@@ -18,7 +18,7 @@ const BillingPage = () => {
   const {
     uploadedImageCount,
     perPhotoCost,
-    hasStaging,
+    roomService,
     stagingRooms,
     stagingCost,
     photoType,
@@ -119,9 +119,9 @@ const BillingPage = () => {
                 label='Price per photo'
                 value={'$' + parseFloat(perPhotoCost).toFixed(2)}
               />
-              {hasStaging && (
+              {roomService && (
                 <Row
-                  label={`Virtual staging (${Number(stagingRooms)} ${
+                  label={`${roomService.title} (${Number(stagingRooms)} ${
                     Number(stagingRooms) === 1 ? 'room' : 'rooms'
                   })`}
                   value={'$' + roomsTotal.toFixed(2)}

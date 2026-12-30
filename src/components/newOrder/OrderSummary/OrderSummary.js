@@ -4,10 +4,10 @@ import { StateContext } from '@/context/StateProvider';
 import { useAuth } from '@/context/AuthProvider';
 
 import {
-  PHOTO_TYPE_LABELS,
   BACKGROUND_LABELS,
   PLATFORM_LABELS,
 } from '@/utils/functions/orderLabels';
+import { photoTypeLabel } from '@/utils/functions/photoTypeLabel';
 import { getOrderSteps } from '../stepConfig';
 
 const trueKeys = (obj) => Object.keys(obj).filter((key) => obj[key]);
@@ -26,10 +26,10 @@ const OrderSummary = () => {
     platforms,
     alignments,
     openOptions,
-    finalSpecs,
+    selectedServices,
     costLines,
     photoTotalCost,
-    hasStaging,
+    roomService,
     stagingRooms,
     stagingCost,
   } = useContext(StateContext);
@@ -37,7 +37,7 @@ const OrderSummary = () => {
   const subscription = userData?.subscription;
   const isPayAsGo = subscription?.plan_type === 'pay-as-go';
 
-  const finalCount = trueKeys(finalSpecs).length;
+  const finalCount = trueKeys(selectedServices).length;
   const margin = openOptions.isOpenCustomMargin
     ? 'custom margins'
     : alignments.marginOverall
@@ -54,7 +54,7 @@ const OrderSummary = () => {
     {
       step: 1,
       label: 'Photo type',
-      value: PHOTO_TYPE_LABELS[photoType] || '',
+      value: photoTypeLabel(photoType),
     },
     { step: 2, label: 'Name', value: orderName?.trim() || '' },
     {
@@ -128,7 +128,7 @@ const OrderSummary = () => {
         ))}
       </ul>
 
-      {isPayAsGo && costLines.length > 0 && (
+      {isPayAsGo && photoType && costLines.length > 0 && (
         <ul className='mt-3 text-xs'>
           {costLines.map((line) => (
             <li key={line.key} className='flex justify-between py-0.5'>
@@ -148,9 +148,9 @@ const OrderSummary = () => {
               / photo
             </span>
           </p>
-          {hasStaging && (
+          {roomService && (
             <p className='mt-1 text-sm font-semibold text-main'>
-              + ${stagingCost.toFixed(2)} virtual staging
+              + ${stagingCost.toFixed(2)} {roomService.title.toLowerCase()}
               <span className='ml-1 text-xs font-normal text-gray-500'>
                 / {Number(stagingRooms)}{' '}
                 {Number(stagingRooms) === 1 ? 'room' : 'rooms'}
