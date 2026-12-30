@@ -8,6 +8,7 @@ import {
   BACKGROUND_LABELS,
   PLATFORM_LABELS,
 } from '@/utils/functions/orderLabels';
+import { getOrderSteps } from '../stepConfig';
 
 const trueKeys = (obj) => Object.keys(obj).filter((key) => obj[key]);
 
@@ -25,19 +26,18 @@ const OrderSummary = () => {
     platforms,
     alignments,
     openOptions,
-    productFinalSpecs,
-    modelFinalSpecs,
+    finalSpecs,
     costLines,
-    productTotalCost,
-    modelTotalCost,
+    photoTotalCost,
+    hasStaging,
+    stagingRooms,
+    stagingCost,
   } = useContext(StateContext);
   const { userData } = useAuth();
   const subscription = userData?.subscription;
   const isPayAsGo = subscription?.plan_type === 'pay-as-go';
 
-  const finalCount = trueKeys(
-    photoType === 'model' ? modelFinalSpecs : productFinalSpecs
-  ).length;
+  const finalCount = trueKeys(finalSpecs).length;
   const margin = openOptions.isOpenCustomMargin
     ? 'custom margins'
     : alignments.marginOverall
@@ -49,6 +49,7 @@ const OrderSummary = () => {
         .filter(Boolean)
         .join(' · ');
 
+  const visibleSteps = getOrderSteps(photoType).map(({ id }) => id);
   const rows = [
     {
       step: 1,
@@ -87,9 +88,7 @@ const OrderSummary = () => {
         ? `${finalCount} service${finalCount > 1 ? 's' : ''}`
         : '',
     },
-  ];
-
-  const total = photoType === 'model' ? modelTotalCost : productTotalCost;
+  ].filter((row) => visibleSteps.includes(row.step));
 
   return (
     <aside className='h-fit rounded-xl border-2 border-shadow p-5 lg:sticky lg:top-4'>
@@ -144,11 +143,20 @@ const OrderSummary = () => {
         <div className='mt-3 rounded-xl bg-main/10 p-3.5'>
           <p className='text-xs text-gray-500'>Estimated price per photo</p>
           <p className='text-2xl font-bold text-main'>
-            ${total}
+            ${photoTotalCost}
             <span className='ml-1 text-xs font-normal text-gray-500'>
               / photo
             </span>
           </p>
+          {hasStaging && (
+            <p className='mt-1 text-sm font-semibold text-main'>
+              + ${stagingCost.toFixed(2)} virtual staging
+              <span className='ml-1 text-xs font-normal text-gray-500'>
+                / {Number(stagingRooms)}{' '}
+                {Number(stagingRooms) === 1 ? 'room' : 'rooms'}
+              </span>
+            </p>
+          )}
           <p className='mt-1 text-[11px] leading-4 text-gray-500'>
             You&apos;ll review the final total after uploading your photos.
           </p>

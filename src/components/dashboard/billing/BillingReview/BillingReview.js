@@ -7,6 +7,11 @@ import {
   BACKGROUND_LABELS,
   PLATFORM_LABELS,
 } from '@/utils/functions/orderLabels';
+import {
+  BACKGROUND_STEP,
+  PLATFORM_STEP,
+  isStepHidden,
+} from '@/components/newOrder/stepConfig';
 import { serviceLabel } from '@/utils/functions/serviceLabels';
 
 const asList = (value) =>
@@ -38,8 +43,14 @@ const BillingReview = () => {
     productDetailsDescription,
   } = useContext(StateContext);
 
-  const { formats, platforms, background_color, alignments, additional } =
-    photoRequirements || {};
+  const {
+    formats,
+    platforms,
+    background_color,
+    alignments,
+    additional,
+    staging_rooms,
+  } = photoRequirements || {};
   const totalPhotos =
     uploadedImageCount < 1 ? imageQuantityFromUrl : images?.length;
 
@@ -79,15 +90,18 @@ const BillingReview = () => {
             .map((key) => key.toUpperCase())
             .join(', '),
         ],
-        ['Background', BACKGROUND_LABELS[background_color] || background_color],
-        [
+        !isStepHidden(photoType, BACKGROUND_STEP) && [
+          'Background',
+          BACKGROUND_LABELS[background_color] || background_color,
+        ],
+        !isStepHidden(photoType, PLATFORM_STEP) && [
           'Sells on',
           asList(platforms)
             .map((key) => PLATFORM_LABELS[key] || key)
             .join(', '),
         ],
         ['Crop', crop],
-      ],
+      ].filter(Boolean),
     },
     {
       title: 'Services',
@@ -99,7 +113,8 @@ const BillingReview = () => {
             ? asList(additional).map(serviceLabel).join(', ')
             : 'None selected',
         ],
-      ],
+        staging_rooms && ['Rooms to stage', staging_rooms],
+      ].filter(Boolean),
     },
   ];
 

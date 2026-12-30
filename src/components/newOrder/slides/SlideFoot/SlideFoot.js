@@ -5,11 +5,13 @@ import { StateContext } from '@/context/StateProvider';
 import { useRouter } from 'next/navigation';
 import Swal from 'sweetalert2';
 import { useAuth } from '@/context/AuthProvider';
-import { NEW_ORDER_STEPS, getStepHint } from '../../stepConfig';
+import { getOrderSteps, getStepHint } from '../../stepConfig';
 
 const SlideFoot = ({ handlePrev, handleNext, currentSlide }) => {
   const state = useContext(StateContext);
-  const { photoType, productTotalCost, modelTotalCost } = state;
+  const { photoType, photoTotalCost, hasStaging, stagingCost } = state;
+  const steps = getOrderSteps(photoType);
+  const nextStep = steps[steps.findIndex(({ id }) => id === currentSlide) + 1];
 
   const router = useRouter();
   const { userData } = useAuth();
@@ -17,7 +19,7 @@ const SlideFoot = ({ handlePrev, handleNext, currentSlide }) => {
   const isPayAsGo = userData?.subscription?.plan_type === 'pay-as-go';
 
   const goToNextPage = () => {
-    if (currentSlide === 7) {
+    if (!nextStep) {
       return router.push('/dashboard/upload');
     }
     if (
@@ -53,14 +55,13 @@ const SlideFoot = ({ handlePrev, handleNext, currentSlide }) => {
     <div className='mt-6 flex items-center justify-between gap-4 border-t border-shadow pt-4'>
       <div className='text-sm text-gray-500'>
         {hint ||
-          (currentSlide < 7
-            ? `Next: ${NEW_ORDER_STEPS[currentSlide].short}`
-            : 'Next: upload your photos')}
+          (nextStep ? `Next: ${nextStep.short}` : 'Next: upload your photos')}
         {/* when the side summary is hidden, keep the per-photo price visible */}
         {!config.show_order_preview && isPayAsGo && currentSlide > 1 && (
           <span className='ml-3 font-bold text-black'>
-            ${photoType === 'model' ? modelTotalCost : productTotalCost}
+            ${photoTotalCost}
             <span className='text-sm font-normal'>/image</span>
+            {hasStaging && ` + $${stagingCost.toFixed(2)} staging`}
           </span>
         )}
       </div>
@@ -79,7 +80,7 @@ const SlideFoot = ({ handlePrev, handleNext, currentSlide }) => {
           disabled={Boolean(hint)}
           className='rounded-lg bg-main px-5 py-2 text-sm font-semibold text-white hover:bg-mainHover disabled:cursor-not-allowed disabled:bg-shadow disabled:text-black'
         >
-          {currentSlide === 7 ? 'Continue to upload' : 'Next'}
+          {nextStep ? 'Next' : 'Continue to upload'}
         </button>
       </div>
     </div>

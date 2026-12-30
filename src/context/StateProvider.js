@@ -3,6 +3,17 @@ import { useSession } from 'next-auth/react';
 import { createContext, useEffect, useState } from 'react';
 import { useAuth } from './AuthProvider';
 import config from '@/config';
+import {
+  BACKGROUND_STEP,
+  PLATFORM_STEP,
+  isStepHidden,
+} from '@/components/newOrder/stepConfig';
+import { CAR_LABELS, CAR_PRICES } from '@/utils/functions/carServices';
+import {
+  REAL_ESTATE_LABELS,
+  REAL_ESTATE_PRICES,
+  VIRTUAL_STAGING,
+} from '@/utils/functions/realEstateServices';
 
 export const StateContext = createContext(null);
 
@@ -78,6 +89,14 @@ const StateProvider = ({ children }) => {
     clothFixing: false,
     bodyShaping: false,
   });
+
+  //    *******************set real estate services **************************************************
+  const [realEstateSpecs, setRealEstateSpecs] = useState({});
+  // Virtual staging is charged per room. '' while the customer is typing.
+  const [stagingRooms, setStagingRooms] = useState(1);
+
+  //    *******************set car services **************************************************
+  const [carSpecs, setCarSpecs] = useState({});
 
   //    *******************set options **************************************************
   const [openOptions, setOpenOptions] = useState({
@@ -229,6 +248,70 @@ const StateProvider = ({ children }) => {
     clothFixing: modelFinalSpecs.clothFixing,
     bodyShaping: modelFinalSpecs.bodyShaping,
   };
+
+  //************************ */ real estate costs ************************************
+  // The general extras cost the same as for product photos. Background is not
+  // asked for, and virtual staging is charged per room, not per photo.
+  const isRealEstate = photoType === 'real_estate';
+  const realEstateCostOptions = {
+    fileName: productCostOptions.fileName,
+    fileFormat: productCostOptions.fileFormat,
+    resizing: productCostOptions.resizing,
+    ...REAL_ESTATE_PRICES,
+  };
+  const realEstateCostObj = {
+    fileName: orderName || false,
+    fileFormat: formats.psd,
+    resizing: isResizing,
+    ...realEstateSpecs,
+    [VIRTUAL_STAGING]: false,
+  };
+  const hasStaging = isRealEstate && Boolean(realEstateSpecs[VIRTUAL_STAGING]);
+  const stagingCost = hasStaging
+    ? Number(stagingRooms) * REAL_ESTATE_PRICES[VIRTUAL_STAGING]
+    : 0;
+
+  //************************ */ car costs ************************************
+  // The general extras, background included, cost the same as for product photos.
+  const carCostOptions = {
+    fileName: productCostOptions.fileName,
+    fileFormat: productCostOptions.fileFormat,
+    resizing: productCostOptions.resizing,
+    background: productCostOptions.background,
+    ...CAR_PRICES,
+  };
+  const carCostObj = {
+    fileName: orderName || false,
+    fileFormat: formats.psd,
+    resizing: isResizing,
+    background: productCostObj.background,
+    ...carSpecs,
+  };
+
+  // What the chosen photo type costs, and the services picked for it.
+  const pricingByType = {
+    product: {
+      costObj: productCostObj,
+      costOptions: productCostOptions,
+      specs: productFinalSpecs,
+    },
+    model: {
+      costObj: modelCostObj,
+      costOptions: modelCostOptions,
+      specs: modelFinalSpecs,
+    },
+    real_estate: {
+      costObj: realEstateCostObj,
+      costOptions: realEstateCostOptions,
+      specs: realEstateSpecs,
+    },
+    car: { costObj: carCostObj, costOptions: carCostOptions, specs: carSpecs },
+  };
+  const {
+    costObj,
+    costOptions,
+    specs: finalSpecs,
+  } = pricingByType[photoType] || pricingByType.product;
   // price property of return time
   const returnTimeCostObj = {
     0: 0,
@@ -252,11 +335,8 @@ const StateProvider = ({ children }) => {
     totalCost = totalCost + returnCost;
     return parseFloat(totalCost.toFixed(3));
   };
-  // ******************************product total cost***************************
-  const productTotalCost = costCalculator(productCostObj, productCostOptions);
-
-  // ************************model total costs **************************************
-  const modelTotalCost = costCalculator(modelCostObj, modelCostOptions);
+  // price per photo for the chosen photo type
+  const photoTotalCost = costCalculator(costObj, costOptions);
 
   // ***************************cost breakdown (order summary)***************************
   const COST_LABELS = {
@@ -280,6 +360,8 @@ const StateProvider = ({ children }) => {
     redEyeFixing: 'Eye retouching',
     clothFixing: 'Cloth & shoe fixing',
     bodyShaping: 'Body shaping',
+    ...REAL_ESTATE_LABELS,
+    ...CAR_LABELS,
   };
   const buildCostLines = (costObj, costOptions) =>
     Object.keys(costObj)
@@ -289,24 +371,13 @@ const StateProvider = ({ children }) => {
         label: COST_LABELS[key] || key,
         price: costOptions[key],
       }));
-  const costLines =
-    photoType === 'model'
-      ? buildCostLines(modelCostObj, modelCostOptions)
-      : photoType
-        ? buildCostLines(productCostObj, productCostOptions)
-        : [];
-  const costOptions =
-    photoType === 'model' ? modelCostOptions : productCostOptions;
+  const costLines = photoType ? buildCostLines(costObj, costOptions) : [];
 
   useEffect(() => {
     setPerPhotoCost(
-      userData?.subscription?.plan_type !== 'pay-as-go'
-        ? 0
-        : photoType === 'model'
-          ? modelTotalCost
-          : productTotalCost
+      userData?.subscription?.plan_type !== 'pay-as-go' ? 0 : photoTotalCost
     );
-  }, [photoType, modelTotalCost, productTotalCost, selectedPackage]);
+  }, [photoType, photoTotalCost, selectedPackage]);
 
   // setPerPhotoCost(photoType === 'product' ? productTotalCost : modelTotalCost)
 
@@ -328,20 +399,23 @@ const StateProvider = ({ children }) => {
     },
     {}
   );
-  const productAdditionalReq = Object.keys(productFinalSpecs).filter(
-    (property) => productFinalSpecs[property] === true
-  );
-  const modelAdditionalReq = Object.keys(modelFinalSpecs).filter(
-    (property) => modelFinalSpecs[property] === true
+  const additionalReq = Object.keys(finalSpecs).filter(
+    (property) => finalSpecs[property] === true
   );
 
+  // Some photo types skip the background or platform step, so choices made
+  // before switching to them are not sent.
   const photoRequirements = {
     formats: [...selectedFormats],
-    platforms: [...selectedPlatforms],
-    background_color: selectedBackground,
+    platforms: isStepHidden(photoType, PLATFORM_STEP)
+      ? []
+      : [...selectedPlatforms],
+    background_color: isStepHidden(photoType, BACKGROUND_STEP)
+      ? 'original'
+      : selectedBackground,
     alignments,
-    additional:
-      photoType === 'model' ? modelAdditionalReq : productAdditionalReq,
+    additional: additionalReq,
+    staging_rooms: hasStaging ? Number(stagingRooms) : null,
   };
 
   // file upload states
@@ -404,8 +478,16 @@ const StateProvider = ({ children }) => {
     setProductFinalSpecs,
     modelFinalSpecs,
     setModelFinalSpecs,
-    productTotalCost,
-    modelTotalCost,
+    finalSpecs,
+    carSpecs,
+    setCarSpecs,
+    realEstateSpecs,
+    setRealEstateSpecs,
+    stagingRooms,
+    setStagingRooms,
+    hasStaging,
+    stagingCost,
+    photoTotalCost,
     photoRequirements,
     // package
     selectedPackage,

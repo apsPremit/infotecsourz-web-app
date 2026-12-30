@@ -18,6 +18,9 @@ const BillingPage = () => {
   const {
     uploadedImageCount,
     perPhotoCost,
+    hasStaging,
+    stagingRooms,
+    stagingCost,
     photoType,
     imageQuantityFromUrl,
     taxRate,
@@ -48,7 +51,10 @@ const BillingPage = () => {
 
   let totalPhotos =
     uploadedImageCount < 1 ? imageQuantityFromUrl : images?.length;
-  let subTotal = totalPhotos * perPhotoCost;
+  const isPayAsGo = userData?.subscription?.plan_type === 'pay-as-go';
+  // Virtual staging is charged per room, on top of the per-photo price.
+  const roomsTotal = isPayAsGo ? stagingCost : 0;
+  let subTotal = totalPhotos * perPhotoCost + roomsTotal;
   let taxTotal = (taxRate / 100) * subTotal;
   let grandTotal = subTotal + taxTotal - discountAmount;
 
@@ -92,7 +98,6 @@ const BillingPage = () => {
     }
   };
 
-  const isPayAsGo = userData?.subscription?.plan_type === 'pay-as-go';
   const Row = ({ label, value }) => (
     <div className='flex justify-between py-2 text-sm'>
       <dt className='text-gray-500'>{label}</dt>
@@ -114,6 +119,14 @@ const BillingPage = () => {
                 label='Price per photo'
                 value={'$' + parseFloat(perPhotoCost).toFixed(2)}
               />
+              {hasStaging && (
+                <Row
+                  label={`Virtual staging (${Number(stagingRooms)} ${
+                    Number(stagingRooms) === 1 ? 'room' : 'rooms'
+                  })`}
+                  value={'$' + roomsTotal.toFixed(2)}
+                />
+              )}
               <Row label='Subtotal' value={'$' + subTotal.toFixed(2)} />
               <Row label='Tax' value={'$' + taxTotal.toFixed(2)} />
               {discountRate > 0 && (

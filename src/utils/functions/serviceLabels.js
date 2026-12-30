@@ -1,3 +1,6 @@
+import { CAR_LABELS } from './carServices';
+import { REAL_ESTATE_LABELS } from './realEstateServices';
+
 // Readable names for the keys saved in an order's `requirements.additional`.
 export const SERVICE_LABELS = {
   clipping: 'Clipping path',
@@ -15,6 +18,8 @@ export const SERVICE_LABELS = {
   redEyeFixing: 'Eye retouching',
   clothFixing: 'Cloth & shoe fixing',
   bodyShaping: 'Body shaping',
+  ...REAL_ESTATE_LABELS,
+  ...CAR_LABELS,
 };
 
 // Falls back to a spaced-out version of the key, so a new service never

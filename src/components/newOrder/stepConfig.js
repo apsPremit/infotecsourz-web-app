@@ -1,4 +1,7 @@
-// Copy and validation rules for the 7 New Order steps.
+import { VIRTUAL_STAGING } from '@/utils/functions/realEstateServices';
+
+// Copy and validation rules for the New Order steps. `id` never changes, so
+// steps can be hidden for a photo type without renumbering the others.
 export const NEW_ORDER_STEPS = [
   {
     id: 1,
@@ -44,6 +47,31 @@ export const NEW_ORDER_STEPS = [
   },
 ];
 
+export const BACKGROUND_STEP = 4;
+export const PLATFORM_STEP = 5;
+
+// Steps that are not asked for a photo type. Property and car photos are not
+// sold on a marketplace, and property photos also keep their background.
+const HIDDEN_STEPS = {
+  real_estate: [BACKGROUND_STEP, PLATFORM_STEP],
+  car: [PLATFORM_STEP],
+};
+export const isStepHidden = (photoType, stepId) =>
+  Boolean(HIDDEN_STEPS[photoType]?.includes(stepId));
+
+const REAL_ESTATE_COPY = {
+  6: 'The same size for every photo keeps your property listing tidy and consistent.',
+};
+
+// The steps to show for a photo type, in order.
+export const getOrderSteps = (photoType) =>
+  NEW_ORDER_STEPS.filter(({ id }) => !isStepHidden(photoType, id)).map(
+    (step) =>
+      photoType === 'real_estate' && REAL_ESTATE_COPY[step.id]
+        ? { ...step, why: REAL_ESTATE_COPY[step.id] }
+        : step
+  );
+
 export const hasAlignment = ({ openOptions, alignments }) =>
   Boolean(
     openOptions.isOriginalAspect ||
@@ -80,6 +108,15 @@ export const getStepHint = (step, state) => {
       return hasAlignment(state)
         ? ''
         : 'Choose a crop option, or keep the original';
+    case 7:
+      if (state.photoType !== 'real_estate') return '';
+      if (!Object.values(state.realEstateSpecs).some(Boolean)) {
+        return 'Select at least one service';
+      }
+      return state.realEstateSpecs[VIRTUAL_STAGING] &&
+        !(Number(state.stagingRooms) >= 1)
+        ? 'Enter how many rooms to stage'
+        : '';
     default:
       return '';
   }

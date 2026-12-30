@@ -43,7 +43,7 @@ const BackgroundSlide = () => {
     setBackgroundColor,
     customBackground,
     setCustomBackground,
-    platforms,
+    photoRequirements,
   } = useContext(StateContext);
   const { priceOf } = useOrderPricing();
 
@@ -79,12 +79,14 @@ const BackgroundSlide = () => {
         </div>
       )}
 
-      {platforms.amazon && backgroundColor && backgroundColor !== 'white' && (
-        <TipBox>
-          <b>Selling on Amazon?</b> Your main image needs a pure white
-          background.
-        </TipBox>
-      )}
+      {photoRequirements.platforms.includes('amazon') &&
+        backgroundColor &&
+        backgroundColor !== 'white' && (
+          <TipBox>
+            <b>Selling on Amazon?</b> Your main image needs a pure white
+            background.
+          </TipBox>
+        )}
     </div>
   );
 };

@@ -1,21 +1,39 @@
 import React, { useContext } from 'react';
+import { IoCarSportOutline } from 'react-icons/io5';
 import {
+  BsBandaid,
   BsBoundingBox,
+  BsBrightnessHigh,
   BsBrush,
+  BsCloudSun,
+  BsDisc,
   BsDroplet,
   BsEmojiSmile,
+  BsEraser,
   BsEye,
+  BsFilm,
+  BsGem,
+  BsHouseDoor,
+  BsImage,
   BsLayers,
+  BsLamp,
   BsMagic,
+  BsMoonStars,
   BsPalette,
   BsPerson,
   BsScissors,
   BsStars,
   BsSun,
+  BsTree,
 } from 'react-icons/bs';
 import { StateContext } from '@/context/StateProvider';
 import OptionCard from '@/components/newOrder/ui/OptionCard';
 import TipBox from '@/components/newOrder/ui/TipBox';
+import { CAR_SERVICES } from '@/utils/functions/carServices';
+import {
+  REAL_ESTATE_SERVICES,
+  VIRTUAL_STAGING,
+} from '@/utils/functions/realEstateServices';
 import { useOrderPricing } from '@/components/newOrder/useOrderPricing';
 
 // costKey = key in the price list of StateProvider (no key = no extra price)
@@ -172,6 +190,99 @@ const modelFinalOptions = [
   },
 ];
 
+// Names and prices come from realEstateServices.js.
+const realEstateCards = {
+  hdrEditing: {
+    Icon: BsBrightnessHigh,
+    description: 'Blends exposures so rooms and windows are both clear.',
+  },
+  virtualStaging: {
+    Icon: BsLamp,
+    description: 'Adds realistic furniture and decor to empty rooms.',
+  },
+  dayToDusk: {
+    Icon: BsMoonStars,
+    description: 'Turns a daytime exterior into a warm evening shot.',
+  },
+  skyReplacement: {
+    Icon: BsCloudSun,
+    description: 'Swaps a dull sky for a clear, natural one.',
+  },
+  objectRemoval: {
+    Icon: BsEraser,
+    description: 'Removes bins, cars, cables and other clutter.',
+  },
+  lawnEnhancement: {
+    Icon: BsTree,
+    description: 'Makes grass greener and fills patchy areas.',
+  },
+  perspectiveCorrection: {
+    Icon: BsBoundingBox,
+    description: 'Straightens walls and vertical lines.',
+  },
+  realEstateEnhancement: {
+    Icon: BsHouseDoor,
+    description: 'Balances brightness, color and sharpness.',
+  },
+};
+const realEstateOptions = REAL_ESTATE_SERVICES.map(({ key, title, unit }) => ({
+  ...realEstateCards[key],
+  value: key,
+  title,
+  unit,
+  costKey: key,
+}));
+
+// Names and prices come from carServices.js.
+const carCards = {
+  carEnhancement: {
+    Icon: IoCarSportOutline,
+    description: 'Balances brightness, contrast and sharpness.',
+  },
+  carBackgroundRemoval: {
+    Icon: BsScissors,
+    description: 'Cuts the car out of its original background.',
+  },
+  carBackgroundReplacement: {
+    Icon: BsImage,
+    description: 'Places the car in a showroom or a new scene.',
+  },
+  carColorCorrection: {
+    Icon: BsPalette,
+    description: 'True-to-life paint color in every photo.',
+  },
+  carReflectionRemoval: {
+    Icon: BsDroplet,
+    description: 'Removes distracting reflections from paint and glass.',
+  },
+  carScratchRemoval: {
+    Icon: BsBandaid,
+    description: 'Cleans up scratches, dust and small objects.',
+  },
+  carInteriorRetouching: {
+    Icon: BsMagic,
+    description: 'Cleans and brightens seats, dashboard and trim.',
+  },
+  carWheelEnhancement: {
+    Icon: BsDisc,
+    description: 'Makes rims shine and tires look clean and dark.',
+  },
+  carAdvancedRetouching: {
+    Icon: BsGem,
+    description: 'Detailed, high-end retouching of the whole car.',
+  },
+  carCinematicManipulation: {
+    Icon: BsFilm,
+    description: 'Dramatic light, mood and scenery, like a movie poster.',
+  },
+};
+const carOptions = CAR_SERVICES.map(({ key, title }) => ({
+  ...carCards[key],
+  value: key,
+  title,
+  costKey: key,
+}));
+
 const FinalSlide = () => {
   const {
     productFinalSpecs,
@@ -179,15 +290,26 @@ const FinalSlide = () => {
     handleSingleValueChange,
     modelFinalSpecs,
     setModelFinalSpecs,
+    carSpecs,
+    setCarSpecs,
+    realEstateSpecs,
+    setRealEstateSpecs,
+    stagingRooms,
+    setStagingRooms,
+    hasStaging,
+    stagingCost,
     photoType,
   } = useContext(StateContext);
-  const { priceOf } = useOrderPricing();
+  const { isPayAsGo, priceOf } = useOrderPricing();
 
-  // Real estate and car orders use the product services.
-  const isProduct = photoType !== 'model';
-  const options = isProduct ? productFinalOptions : modelFinalOptions;
-  const specs = isProduct ? productFinalSpecs : modelFinalSpecs;
-  const setSpecs = isProduct ? setProductFinalSpecs : setModelFinalSpecs;
+  const [options, specs, setSpecs] =
+    photoType === 'model'
+      ? [modelFinalOptions, modelFinalSpecs, setModelFinalSpecs]
+      : photoType === 'real_estate'
+        ? [realEstateOptions, realEstateSpecs, setRealEstateSpecs]
+        : photoType === 'car'
+          ? [carOptions, carSpecs, setCarSpecs]
+          : [productFinalOptions, productFinalSpecs, setProductFinalSpecs];
 
   return (
     <div>
@@ -203,9 +325,40 @@ const FinalSlide = () => {
             title={item.title}
             description={item.description}
             price={priceOf(item.costKey)}
+            unit={item.unit}
           />
         ))}
       </div>
+      {hasStaging && (
+        <div className='mt-4 flex flex-wrap items-center justify-between gap-4 rounded-xl border-2 border-main bg-main/5 p-4'>
+          <label htmlFor='staging_rooms'>
+            <span className='block text-sm font-semibold'>
+              How many rooms should we stage?
+            </span>
+            <span className='block text-xs leading-5 text-gray-500'>
+              Tell us which rooms in your instructions later.
+            </span>
+          </label>
+          <div className='flex items-center gap-3'>
+            <input
+              id='staging_rooms'
+              type='text'
+              inputMode='numeric'
+              value={stagingRooms}
+              onChange={(e) =>
+                setStagingRooms(e.target.value.replace(/\D/g, '').slice(0, 3))
+              }
+              className='w-20 rounded-lg border-2 border-shadow bg-white px-3 py-2 text-center text-sm font-semibold outline-0 focus:border-main'
+            />
+            {isPayAsGo && (
+              <span className='text-sm font-semibold text-main'>
+                ${priceOf(VIRTUAL_STAGING).toFixed(2)} × {Number(stagingRooms)}{' '}
+                = ${stagingCost.toFixed(2)}
+              </span>
+            )}
+          </div>
+        </div>
+      )}
       <TipBox>
         <b>Next:</b> you&apos;ll upload your photos, then review and confirm
         your order.
